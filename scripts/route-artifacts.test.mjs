@@ -1,5 +1,6 @@
 // @vitest-environment node
 import path from "node:path";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
 import { siteContent } from "../src/data/siteContent.ts";
@@ -102,6 +103,8 @@ const homeHeroPreloadLink =
   '<link rel="preload" as="image" href="/page-visuals/hero-photo.webp" ' +
   'imagesrcset="/page-visuals/hero-photo-640.webp 640w, /page-visuals/hero-photo-960.webp 960w, /page-visuals/hero-photo.webp 1600w" ' +
   'imagesizes="100vw" fetchpriority="high">';
+const gtmBootstrapTag = [...indexTemplate.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi)]
+  .find(([tag]) => tag.includes("www.googletagmanager.com/gtm.js"))?.[0] ?? "";
 const rootHtml =
   '<!doctype html><html lang="sv"><head><title>' +
   rootTitle +
@@ -131,6 +134,7 @@ const rootHtml =
   '"\n    >' +
   '<meta name="twitter:image" content="/page-visuals/hero-photo.webp">' +
   homeHeroPreloadLink +
+  gtmBootstrapTag +
   "</head><body>Svard Entreprenad</body></html>";
 
 const rootHtmlWithoutSocialTags =
@@ -405,6 +409,50 @@ describe("requireRouteRegistry canonical route hrefs", () => {
   });
 });
 
+describe("GTM document bootstrap", () => {
+  it.each(["empty", "existing"])("queues the start event before requesting the loader with an %s dataLayer", (initialState) => {
+    const scripts = [...indexTemplate.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+      .filter(([tag]) => tag.includes("www.googletagmanager.com/gtm.js"));
+    expect(scripts).toHaveLength(1);
+
+    const priorEvent = { event: "prior-event", value: 42 };
+    const priorQueue = [priorEvent];
+    const window = initialState === "existing" ? { dataLayer: priorQueue } : {};
+    const requests = [];
+    const firstScript = {
+      parentNode: {
+        insertBefore(loader, reference) {
+          requests.push({ loader, reference, queue: [...window.dataLayer] });
+        },
+      },
+    };
+    const document = {
+      getElementsByTagName: (tag) => tag === "script" ? [firstScript] : [],
+      createElement: (tag) => ({ tagName: tag }),
+    };
+
+    // The real inline program runs in memory. Intercept insertion so no
+    // external script is fetched, and observe the queue at that exact point.
+    runInNewContext(scripts[0][1], { window, document });
+
+    expect(requests).toHaveLength(1);
+    expect(requests[0].loader).toEqual({
+      tagName: "script",
+      async: true,
+      src: "https://www.googletagmanager.com/gtm.js?id=GTM-KB8XRDDL",
+    });
+    expect(requests[0].reference).toBe(firstScript);
+    const expectedStart = { "gtm.start": expect.any(Number), event: "gtm.js" };
+    expect(requests[0].queue).toEqual(initialState === "existing" ? [priorEvent, expectedStart] : [expectedStart]);
+    expect(window.dataLayer).toEqual(requests[0].queue);
+    if (initialState === "existing") {
+      expect(window.dataLayer).toBe(priorQueue);
+      expect(window.dataLayer[0]).toBe(priorEvent);
+    }
+    expect(window.gtag).toBeUndefined();
+  });
+});
+
 describe("assertStaticRouteArtifacts", () => {
   it("requires every declared non-root route artifact to carry its registry-derived title and description", async () => {
     const fileSystem = memoryFileSystem(distEntries(fixtureRoutes));
@@ -412,12 +460,26 @@ describe("assertStaticRouteArtifacts", () => {
     await expect(
       assertStaticRouteArtifacts({ routes: fixtureRoutes, distDir: "dist", readFile: fileSystem.readFile }),
     ).resolves.toEqual(["/tjanster/", "/kontakt/"]);
+  });
 
-    expect(fileSystem.readFile).toHaveBeenCalledWith(path.join("dist", "index.html"), "utf8");
-    expect(fileSystem.readFile).toHaveBeenCalledWith(notFoundArtifactFile("dist"), "utf8");
-    expect(fileSystem.readFile).toHaveBeenCalledWith(subpageArtifactPath("dist", "/tjanster/"), "utf8");
-    expect(fileSystem.readFile).toHaveBeenCalledWith(subpageArtifactPath("dist", "/kontakt/"), "utf8");
-    expect(fileSystem.readFile).toHaveBeenCalledTimes(4);
+  it.each([
+    ["root", path.join("dist", "index.html"), "the root document must carry exactly one inline GTM-KB8XRDDL head bootstrap"],
+    ["subpage", subpageArtifactPath("dist", "/kontakt/"), "mismatched: /kontakt/"],
+    ["404", notFoundArtifactFile("dist"), "dist/404.html must preserve the single root GTM bootstrap"],
+  ])("rejects missing, duplicate, wrong-container and parallel tracking in the %s document", async (_, filePath, diagnostic) => {
+    for (const change of [
+      (html) => html.replace(gtmBootstrapTag, ""),
+      (html) => html.replace(gtmBootstrapTag, gtmBootstrapTag + gtmBootstrapTag),
+      (html) => html.replace("GTM-KB8XRDDL", "GTM-OTHER"),
+      (html) => html.replace("</head>", '<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18598872567"></script></head>'),
+    ]) {
+      const entries = distEntries(fixtureRoutes);
+      entries[filePath] = change(entries[filePath]);
+
+      await expect(
+        assertStaticRouteArtifacts({ routes: fixtureRoutes, distDir: "dist", readFile: memoryFileSystem(entries).readFile }),
+      ).rejects.toThrow(diagnostic);
+    }
   });
 
   it("requires the artifact of an added fixture route automatically", async () => {
