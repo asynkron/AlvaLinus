@@ -15,11 +15,12 @@ import {
 import { Fragment, type KeyboardEvent, lazy, Suspense, useRef, useState } from "react";
 
 import { StaticState } from "../components/StaticState";
+import { MeetingDialog } from "../components/MeetingDialog";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { siteContent } from "../data/siteContent";
 import { inquiryContactHref, resolveInquiryServiceOption } from "../lib/inquiry-service";
-import type { ServiceArea, ServiceQuoteCalculator, SiteBreadcrumb, SiteChrome, SiteContent, SiteRoute } from "../types/site";
+import type { ServiceArea, ServiceQuoteCalculator, SiteBreadcrumb, SiteChrome, SiteContent, SiteMeeting, SiteRoute } from "../types/site";
 
 const InquiryPage = lazy(() => import("./InquiryPage").then((module) => ({ default: module.InquiryPage })));
 const QuotePage = lazy(() => import("./QuotePage").then((module) => ({ default: module.QuotePage })));
@@ -73,7 +74,7 @@ export function SiteHomePage({ currentPath = "/", inquiryServiceId, content = si
       >
         {content.chrome.skipLinkLabel}
       </a>
-      <Header currentPath={currentPath} chrome={content.chrome} />
+      <Header currentPath={currentPath} chrome={content.chrome} meeting={content.meeting} recipient={content.contact.form.recipientEmail} />
       <ContentSurface currentPath={currentPath} inquiryServiceId={inquiryServiceId} content={content} />
     </div>
   );
@@ -98,10 +99,17 @@ const SERVICE_PATHS = new Set(
 
 const CALC_MENU_PATHS = new Set(CALC_MENU.links.map((link) => normalizePath(link.href)));
 
-function Header({ currentPath = "/", chrome }: { readonly currentPath?: string; readonly chrome: SiteChrome }) {
+function Header({ currentPath = "/", chrome, meeting, recipient }: {
+  readonly currentPath?: string;
+  readonly chrome: SiteChrome;
+  readonly meeting: SiteMeeting;
+  readonly recipient: string;
+}) {
   const { brand } = chrome;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const meetingTriggerRef = useRef<HTMLButtonElement>(null);
+  const [meetingOpen, setMeetingOpen] = useState(false);
   const active = normalizePath(currentPath);
   const servicesActive = SERVICE_PATHS.has(active);
 
@@ -114,48 +122,132 @@ function Header({ currentPath = "/", chrome }: { readonly currentPath?: string; 
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-foreground text-background shadow-sm">
-      <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-        <a href="/" className="flex min-w-0 items-center gap-3" aria-label={`${brand.name} startsida`}>
-          <img
-            src={brand.logoSrc}
-            alt={`${brand.name} logotyp`}
-            className="h-9 w-auto max-w-[11rem] object-contain brightness-0 invert sm:h-10 sm:max-w-[14rem]"
-          />
-          <span className="sr-only">{brand.name}</span>
-        </a>
-        <nav aria-label={chrome.navAriaLabel} className="hidden items-center gap-6 text-sm font-medium md:flex">
-          {HEADER_PAGE_NAV.map((route) => {
-            const isActive = normalizePath(route.href) === active;
+    <>
+      <header className="sticky top-0 z-30 bg-foreground text-background shadow-sm">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+          <a href="/" className="flex min-w-0 items-center gap-3" aria-label={`${brand.name} startsida`}>
+            <img
+              src={brand.logoSrc}
+              alt={`${brand.name} logotyp`}
+              className="h-9 w-auto max-w-[11rem] object-contain brightness-0 invert sm:h-10 sm:max-w-[14rem]"
+            />
+            <span className="sr-only">{brand.name}</span>
+          </a>
+          <nav aria-label={chrome.navAriaLabel} className="hidden items-center gap-6 text-sm font-medium lg:flex">
+            {HEADER_PAGE_NAV.map((route) => {
+              const isActive = normalizePath(route.href) === active;
 
-            if (route.kind === "services") {
+              if (route.kind === "services") {
+                return (
+                  <Fragment key={route.href}>
+                    <div className="group relative">
+                      <a
+                        className={`inline-flex items-center gap-1 py-2 ${
+                          servicesActive ? "text-primary-onDark" : "text-background/75 transition-colors hover:text-primary-onDark"
+                        }`}
+                        aria-current={isActive ? "page" : undefined}
+                        aria-haspopup="true"
+                        href={route.href}
+                      >
+                        {route.label}
+                        <ChevronDown
+                          className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180"
+                          aria-hidden="true"
+                        />
+                      </a>
+                      <div className="invisible absolute left-1/2 top-full z-40 w-56 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                        <div className="overflow-hidden rounded-lg border bg-card py-1 text-foreground shadow-soft">
+                          {SERVICE_NAV.map((service) => {
+                            const serviceActive = normalizePath(service.href) === active;
+
+                            return (
+                              <a
+                                key={service.href}
+                                className={`block px-4 py-2 text-sm transition-colors hover:bg-secondary ${
+                                  serviceActive ? "font-semibold text-primary" : "text-foreground"
+                                }`}
+                                aria-current={serviceActive ? "page" : undefined}
+                                href={service.href}
+                              >
+                                {service.label}
+                              </a>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                    <CalcMenu variant="desktop" activePath={active} />
+                  </Fragment>
+                );
+              }
+
+              return (
+                <a
+                  key={route.href}
+                  className={isActive ? "py-2 text-primary-onDark" : "py-2 text-background/75 transition-colors hover:text-primary-onDark"}
+                  aria-current={isActive ? "page" : undefined}
+                  href={route.href}
+                >
+                  {route.label}
+                </a>
+              );
+            })}
+            <button
+              ref={meetingTriggerRef}
+              type="button"
+              className="py-2 text-background/75 transition-colors hover:text-primary-onDark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+              aria-haspopup="dialog"
+              aria-controls="meeting-dialog"
+              onClick={() => setMeetingOpen(true)}
+            >
+              {meeting.title}
+            </button>
+          </nav>
+          <button
+            ref={menuToggleRef}
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-background transition-colors hover:bg-background/10 lg:hidden"
+            aria-label={menuOpen ? chrome.menuCloseLabel : chrome.menuOpenLabel}
+            aria-expanded={menuOpen}
+            aria-controls="mobil-meny"
+            onClick={() => setMenuOpen((open) => !open)}
+            onKeyDown={handleMenuKeyDown}
+          >
+            {menuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
+          </button>
+        </div>
+        {menuOpen ? (
+          <nav
+            id="mobil-meny"
+            aria-label={chrome.mobileNavAriaLabel}
+            className="border-t border-background/10 px-5 pb-4 pt-2 sm:px-8 lg:hidden"
+            onKeyDown={handleMenuKeyDown}
+          >
+            {HEADER_PAGE_NAV.map((route) => {
+              const isActive = normalizePath(route.href) === active;
+
               return (
                 <Fragment key={route.href}>
-                  <div className="group relative">
-                    <a
-                      className={`inline-flex items-center gap-1 py-2 ${
-                        servicesActive ? "text-primary-onDark" : "text-background/75 transition-colors hover:text-primary-onDark"
-                      }`}
-                      aria-current={isActive ? "page" : undefined}
-                      aria-haspopup="true"
-                      href={route.href}
-                    >
-                      {route.label}
-                      <ChevronDown
-                        className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180"
-                        aria-hidden="true"
-                      />
-                    </a>
-                    <div className="invisible absolute left-1/2 top-full z-40 w-56 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                      <div className="overflow-hidden rounded-lg border bg-card py-1 text-foreground shadow-soft">
+                  <a
+                    className={`block rounded-md px-3 py-3 text-base font-medium transition-colors ${
+                      isActive ? "bg-background/10 text-primary-onDark" : "text-background/80 hover:bg-background/10"
+                    }`}
+                    aria-current={isActive ? "page" : undefined}
+                    href={route.href}
+                  >
+                    {route.label}
+                  </a>
+                  {route.kind === "services" ? (
+                    <>
+                      <div className="ml-3 border-l border-background/15 pl-3">
                         {SERVICE_NAV.map((service) => {
                           const serviceActive = normalizePath(service.href) === active;
 
                           return (
                             <a
                               key={service.href}
-                              className={`block px-4 py-2 text-sm transition-colors hover:bg-secondary ${
-                                serviceActive ? "font-semibold text-primary" : "text-foreground"
+                              className={`block rounded-md px-3 py-2 text-sm transition-colors ${
+                                serviceActive ? "bg-background/10 text-primary-onDark" : "text-background/70 hover:bg-background/10"
                               }`}
                               aria-current={serviceActive ? "page" : undefined}
                               href={service.href}
@@ -165,88 +257,38 @@ function Header({ currentPath = "/", chrome }: { readonly currentPath?: string; 
                           );
                         })}
                       </div>
-                    </div>
-                  </div>
-                  <CalcMenu variant="desktop" activePath={active} />
+                      <CalcMenu variant="mobile" activePath={active} />
+                    </>
+                  ) : null}
                 </Fragment>
               );
-            }
-
-            return (
-              <a
-                key={route.href}
-                className={isActive ? "py-2 text-primary-onDark" : "py-2 text-background/75 transition-colors hover:text-primary-onDark"}
-                aria-current={isActive ? "page" : undefined}
-                href={route.href}
-              >
-                {route.label}
-              </a>
-            );
-          })}
-        </nav>
-        <button
-          ref={menuToggleRef}
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-background transition-colors hover:bg-background/10 md:hidden"
-          aria-label={menuOpen ? chrome.menuCloseLabel : chrome.menuOpenLabel}
-          aria-expanded={menuOpen}
-          aria-controls="mobil-meny"
-          onClick={() => setMenuOpen((open) => !open)}
-          onKeyDown={handleMenuKeyDown}
-        >
-          {menuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
-        </button>
-      </div>
-      {menuOpen ? (
-        <nav
-          id="mobil-meny"
-          aria-label={chrome.mobileNavAriaLabel}
-          className="border-t border-background/10 px-5 pb-4 pt-2 sm:px-8 md:hidden"
-          onKeyDown={handleMenuKeyDown}
-        >
-          {HEADER_PAGE_NAV.map((route) => {
-            const isActive = normalizePath(route.href) === active;
-
-            return (
-              <Fragment key={route.href}>
-                <a
-                  className={`block rounded-md px-3 py-3 text-base font-medium transition-colors ${
-                    isActive ? "bg-background/10 text-primary-onDark" : "text-background/80 hover:bg-background/10"
-                  }`}
-                  aria-current={isActive ? "page" : undefined}
-                  href={route.href}
-                >
-                  {route.label}
-                </a>
-                {route.kind === "services" ? (
-                  <>
-                    <div className="ml-3 border-l border-background/15 pl-3">
-                      {SERVICE_NAV.map((service) => {
-                        const serviceActive = normalizePath(service.href) === active;
-
-                        return (
-                          <a
-                            key={service.href}
-                            className={`block rounded-md px-3 py-2 text-sm transition-colors ${
-                              serviceActive ? "bg-background/10 text-primary-onDark" : "text-background/70 hover:bg-background/10"
-                            }`}
-                            aria-current={serviceActive ? "page" : undefined}
-                            href={service.href}
-                          >
-                            {service.label}
-                          </a>
-                        );
-                      })}
-                    </div>
-                    <CalcMenu variant="mobile" activePath={active} />
-                  </>
-                ) : null}
-              </Fragment>
-            );
-          })}
-        </nav>
-      ) : null}
-    </header>
+            })}
+            <button
+              type="button"
+              className="block w-full rounded-md px-3 py-3 text-left text-base font-medium text-background/80 transition-colors hover:bg-background/10 focus-visible:outline focus-visible:outline-2"
+              aria-haspopup="dialog"
+              aria-controls="meeting-dialog"
+              onClick={() => {
+                setMenuOpen(false);
+                setMeetingOpen(true);
+              }}
+            >
+              {meeting.title}
+            </button>
+          </nav>
+        ) : null}
+      </header>
+      <MeetingDialog
+        open={meetingOpen}
+        content={meeting}
+        recipient={recipient}
+        onClose={() => {
+          setMeetingOpen(false);
+          const target = window.matchMedia("(min-width: 1024px)").matches ? meetingTriggerRef : menuToggleRef;
+          target.current?.focus();
+        }}
+      />
+    </>
   );
 }
 

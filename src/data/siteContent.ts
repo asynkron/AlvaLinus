@@ -1,6 +1,29 @@
 import type { SiteContent } from "../types/site";
 
 export const siteContent = {
+  meeting: {
+    title: "Boka möte",
+    intro: "Berätta vad du planerar och föreslå en tid. Detta är en mötesförfrågan. Vi återkommer för att bekräfta tiden.",
+    delivery: "Webbplatsen skickar inget. Öppna e-postutkastet, granska det och skicka det själv till {recipient}. Vi kan inte se om mejlet skickas eller kommer fram.",
+    closeLabel: "Stäng mötesförfrågan",
+    submitLabel: "Öppna e-postutkast",
+    retryLabel: "Försök öppna e-postutkastet igen",
+    prepared: "E-postutkastet är förberett, men inget har skickats av webbplatsen. Skicka det själv i ditt e-postprogram. Om inget öppnades kan du försöka igen eller kopiera texten nedan.",
+    handoffError: "E-postutkastet kunde inte öppnas. Dina uppgifter finns kvar. Försök igen eller kopiera texten nedan till ett nytt mejl.",
+    errorSummary: "Kontrollera de markerade fälten innan du öppnar e-postutkastet.",
+    conditionalThanks: "När du själv har skickat mejlet gäller vår hälsning: ”Tack! Vi kontaktar dig inom 24 timmar!” Vi återkommer för att bekräfta önskad tid. Detta är ingen bekräftelse på att mejlet har skickats eller tagits emot.",
+    draftLabel: "Mötesförfrågan att kopiera",
+    draftHelp: "Om ditt e-postprogram inte öppnas: markera och kopiera hela texten till ett nytt mejl. Använd mottagaren och ämnet som anges och skicka själv.",
+    subject: "Mötesförfrågan via webbplatsen",
+    fields: {
+      name: { label: "Namn", requiredMessage: "Ange ditt namn." },
+      email: { label: "E-post", requiredMessage: "Ange din e-postadress.", invalidMessage: "Ange en giltig e-postadress, till exempel namn@foretag.se." },
+      phone: { label: "Telefon (valfritt)", requiredMessage: "" },
+      date: { label: "Önskat datum", requiredMessage: "Välj önskat datum.", invalidMessage: "Ange ett giltigt datum." },
+      time: { label: "Önskad tid", requiredMessage: "Välj önskad tid.", invalidMessage: "Ange en giltig tid." },
+      message: { label: "Vad har du tänkt?", requiredMessage: "Berätta vad du har tänkt." },
+    },
+  },
   inventory: {
     eyebrow: "Tjänsteöversikt",
     heading: "Tydliga vägar för rätt uppdrag",

@@ -499,7 +499,17 @@
         ],
         "entry_points": [
           "/",
-          "/kontakt/"
+          "/tjanster/",
+          "/stensattning/",
+          "/markarbete/",
+          "/gravjobb/",
+          "/dranering/",
+          "/tradgardsplanering/",
+          "/om-oss/",
+          "/kontakt/",
+          "/inhyrning/",
+          "/offertberakning/",
+          "/draneringsberakning/"
         ],
         "principal_states": [
           "Contact section on home",
@@ -510,14 +520,17 @@
           "Visible email fallback",
           "Handoff explanation associated with the form",
           "Complete selectable project draft after explicit valid preparation",
-          "Prepared draft discarded on every control edit"
+          "Prepared draft discarded on every control edit",
+          "Native Boka möte dialog with six fields; optional phone",
+          "Meeting draft prepared or opening failed; explicit retry and manual recovery"
         ],
-        "current_limitations": "Mailto requires a configured mail client; the complete selectable draft can instead be copied into webmail without clipboard permissions. The site stores no inquiry, tracks no delivery and displays no confirmed-send state; no email or phone field is collected.",
+        "current_limitations": "The Contact section collects no email or phone; Boka möte additionally collects email and optional phone plus preferred date/time. Mailto and selectable text require the visitor to send email themselves. The site stores no inquiry and cannot observe sending, delivery, receipt or time confirmation. Automatic delivery or a genuine receipt requires a separate service decision.",
         "failure_behavior": "Browser validation can block blank required fields; a missing or incompatible mail client can prevent handoff without a site error receipt.",
         "recovery": "Explicitly prepare valid current input, then manually copy the complete addressed selectable draft into webmail without a mail handler or clipboard permission. No draft persists across reloads.",
         "runtime_owners": [
           "src/pages/SiteHomePage.tsx",
-          "src/data/siteContent.ts"
+          "src/data/siteContent.ts",
+          "src/components/MeetingDialog.tsx"
         ],
         "background_component_relations": [],
         "product_role": "customer_outcome",
@@ -541,7 +554,8 @@
           "benefit": "prepare a useful first discussion",
           "source_anchors": [
             "src/data/siteContent.ts",
-            "src/pages/SiteHomePage.tsx"
+            "src/pages/SiteHomePage.tsx",
+            "src/components/MeetingDialog.tsx"
           ],
           "test_references": [
             {
@@ -620,6 +634,41 @@
               "name": "discards the prepared project inquiry on every %s edit until fresh preparation",
               "evidence_type": "direct",
               "supports": "Every control edit discards the draft; restoring values cannot revive it, and fresh valid preparation exposes independently expected current values."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/components/MeetingDialog.test.tsx",
+              "name": "blocks blank, whitespace-only and malformed email values, labels errors and focuses the first invalid field",
+              "evidence_type": "direct",
+              "supports": "Meeting validation checks required fields, optional phone and focus/associated errors without external I/O."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/components/MeetingDialog.test.tsx",
+              "name": "prepares one complete addressed email, provides identical selectable recovery and never claims delivery",
+              "evidence_type": "direct",
+              "supports": "Independent expected recipient, subject and all six decoded values; recovery text, duplicate submission suppression and conditional thank-you guidance."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/components/MeetingDialog.test.tsx",
+              "name": "keeps input and recovery on opening failure, allows optional phone to be empty and offers explicit retry",
+              "evidence_type": "direct",
+              "supports": "A throwing email opener retains values and addressed text; explicit retry is distinct from repeated submission."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/components/MeetingDialog.test.tsx",
+              "name": "discards prepared feedback and recovery on editing %s, requiring explicit fresh preparation",
+              "evidence_type": "direct",
+              "supports": "Every meeting field edit discards feedback and recovery without opening email, then fresh submission carries current values."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/components/MeetingDialog.test.tsx",
+              "name": "opens from the %s desktop breakpoint, handles native Escape cancellation and restores visible navigation focus",
+              "evidence_type": "direct",
+              "supports": "Both menu actions, Enter activation, initial focus, native cancel/close events and responsive focus restoration. The dialog API fixture does not establish real browser focus containment or actual mail-client execution."
             }
           ],
           "entry_point_refs": [],
@@ -642,11 +691,12 @@
             "Required fields use browser-native validation; the site has no custom submit handler.",
             "The same typed explanation and subject-bearing fallback email link appear inside the form on home and /kontakt/; aria-describedby associates the note with the form.",
             "Home and /kontakt/ contact sections and the shared footer show 070-214 67 83 as tel:+46702146783 alongside linus.svardd@outlook.com; native links support keyboard focus.",
-            "Manual preparation requires current native validity and displays recipient, subject and all four labeled values as selectable read-only text. Every control edit discards it; restoring old values requires fresh valid preparation. No clipboard permission is required."
+            "Manual preparation requires current native validity and displays recipient, subject and all four labeled values as selectable read-only text. Every control edit discards it; restoring old values requires fresh valid preparation. No clipboard permission is required.",
+            "Boka möte in desktop/mobile navigation opens a native dialog. Required name, email, date, time and message plus optional phone prepare a complete email draft. The visitor sends it themselves; preferred time is confirmed by the company. Every edit clears draft feedback; errors preserve input, duplicate submissions are blocked and retry/manual copying remain explicit."
           ],
           "expected_outcome": "A complete addressed selectable draft or a plain-text mail-client handoff with the configured recipient, subject and actual selected options; delivery is not established.",
-          "failure_behavior": "The mail handler may fail to open; the page cannot confirm acceptance or sending.",
-          "recovery": "Explicitly prepare valid current input, then manually copy the complete addressed selectable draft into webmail without a mail handler or clipboard permission. No draft persists across reloads."
+          "failure_behavior": "The mail handler may fail to open; the page cannot confirm acceptance or sending. The meeting dialog labels validation errors, focuses the first invalid field, retains values on a synchronous draft-opening failure and provides selectable recovery even when a missing handler cannot be detected.",
+          "recovery": "Explicitly prepare valid current input, then manually copy the complete addressed selectable draft into webmail without a mail handler or clipboard permission. No draft persists across reloads. Close the meeting dialog with Escape or its close control; focus returns to the desktop meeting action or mobile menu toggle. Correct input or explicitly retry the email draft/manual copying; no sending receipt is shown."
         },
         {
           "id": "F3-US2",
@@ -924,27 +974,6 @@
               "name": "requires zero font preloads on every emitted document when the build emitted no font assets",
               "evidence_type": "technical",
               "supports": "Checks the deterministic no-op direction: a build fixture without emitted font assets passes the artifact gate with zero font preload links on every document. In-memory fixture evidence; it does not prove how a real build inlines fonts."
-            },
-            {
-              "framework": "vitest",
-              "path": "src/styles.header-nav-tap-targets.test.ts",
-              "name": "adds vertical tap-target padding to every md+ header nav target",
-              "evidence_type": "technical",
-              "supports": "Source-text check pins the md+ desktop nav element, the desktop nav link className carrying py-2 and both desktop trigger classNames with py-2, the tap-target padding fk238 delivered. It reads the page source only and does not render the header or measure a browser."
-            },
-            {
-              "framework": "vitest",
-              "path": "src/styles.header-nav-tap-targets.test.ts",
-              "name": "keeps the mobile menu targets and the sticky header row unchanged",
-              "evidence_type": "technical",
-              "supports": "Source-text check pins the unchanged mobile page-link, sub-link, Kalkyler-summary and toggle classNames plus the single min-h-16 header row height, so the desktop enlargement leaves the mobile targets and sticky row untouched."
-            },
-            {
-              "framework": "vitest",
-              "path": "src/styles.header-nav-tap-targets.test.ts",
-              "name": "reaches at least 32px of tap height inside the unchanged 64px header row",
-              "evidence_type": "technical",
-              "supports": "Compiled-utility check computes the text-sm py-2 target's line height plus vertical padding at at least 32px and no taller than the min-h-16 row minimum. Tailwind-compile evidence; it does not render the header in a browser or measure real touch input."
             },
             {
               "framework": "vitest",

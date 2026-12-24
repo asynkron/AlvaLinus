@@ -1,5 +1,18 @@
 # Feature catalog
 
+fk339 adds the shared Boka möte dialog under F3's initial-inquiry outcome,
+available through desktop/mobile navigation on every existing route. It prepares
+an email with preferred date/time and selectable recovery text; visitors send it
+themselves, and the company confirms the time. No sending or receipt is observed.
+The dialog declarations in [MeetingDialog.test.tsx](../../src/components/MeetingDialog.test.tsx)
+are mapped under F3-US1. Native quality owns execution.
+
+The header source-string guards and hard-coded Tailwind arithmetic were removed
+in fk339: they pinned implementation spelling without exercising rendered target
+sizes. Existing route/menu interaction coverage remains; new dialog tests cover
+both entry actions, native cancel events and responsive focus restoration. These
+in-memory tests do not establish browser modality or actual rendered tap sizes.
+
 F6 sharing feedback and disclosure reconciled on 2026-11-25 against the current
 source. The newer base already contains all three clipboard outcome mappings;
 this review retains them, aligns F6-US4's structured disclosure flow with its
@@ -97,8 +110,7 @@ code-path notes for the share links and the injected pricing, maps the
 share-URL creation, restore-on-load and invalid-shared-input declarations plus
 the quote-share helper declarations into the F6-US2, F6-US3 and F6-US4 records,
 adds the share control to the quote route rows, adds
-[quote-share.test.ts](../../src/lib/quote-share.test.ts) and
-[styles.header-nav-tap-targets.test.ts](../../src/styles.header-nav-tap-targets.test.ts)
+[quote-share.test.ts](../../src/lib/quote-share.test.ts)
 to the test-reference list, and re-stamps the F4 and F6 records. `fk253`
 (PR #162, `de05fa5`) then carried the optional quote note through the share
 links, updating the F6 feature document in the same commit, while `fk251`
@@ -253,7 +265,6 @@ does not provide persistence, delivery assurance or a privacy/compliance verdict
   [styles.reduced-motion.test.ts](../../src/styles.reduced-motion.test.ts),
   [styles.page-accent-contrast.test.ts](../../src/styles.page-accent-contrast.test.ts),
   [styles.quote-focus-zoom.test.ts](../../src/styles.quote-focus-zoom.test.ts),
-  [styles.header-nav-tap-targets.test.ts](../../src/styles.header-nav-tap-targets.test.ts),
   [styles.footer-tap-targets.test.ts](../../src/styles.footer-tap-targets.test.ts)
   and [tailwind.primary-hover-utility.test.ts](../../src/tailwind.primary-hover-utility.test.ts).
   `direct` means

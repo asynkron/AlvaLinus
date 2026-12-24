@@ -30,6 +30,33 @@ database, authentication, CAPTCHA, or deployment-time secret.
 
 ## Consequences
 
+### Meeting requests (fk339)
+
+The Boka möte dialog follows the same static handoff decision. It prepares an
+encoded email draft containing name, email, optional phone, preferred date and
+time, and the visitor's message to the existing company recipient
+`linus.svardd@outlook.com`. The visitor must review and send it themselves.
+Selectable addressed text provides recovery when there is no configured email
+handler or a long mailto URL is rejected. Values stay in React memory while the
+page remains open; the site does not store or transmit them to a service.
+
+Opening a draft is never treated as sending or receipt. Synchronous opening
+errors retain input and offer retry/manual recovery; unavailable handlers and
+later delivery failures cannot be detected by the site. The requested
+“Tack! Vi kontaktar dig inom 24 timmar!” wording appears only as conditional
+guidance after the visitor sends the email, with explicit disclosure that the
+site cannot confirm sending or receipt. Preferred times require company
+confirmation and are never reserved automatically.
+
+Genuine automatic sending and a verified delivery/receipt confirmation remain
+unimplemented. Requiring either needs a separate decision authorizing a
+static-compatible delivery service and its operational responsibilities. This
+change introduces no such service. The dialog relies on native HTML dialog
+modality and focus containment in current browsers, and explicitly restores
+focus to the desktop trigger or mobile menu toggle when it closes.
+
+### Existing handoff consequences
+
 - The contact route can continue to ship as static files with the rest of the
   site.
 - Form labels, field names, select options, recipient, and subject stay in typed

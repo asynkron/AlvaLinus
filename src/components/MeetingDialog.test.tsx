@@ -1,0 +1,188 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { siteContent } from "../data/siteContent";
+import { SiteHomePage } from "../pages/SiteHomePage";
+import { MeetingDialog } from "./MeetingDialog";
+
+const text = siteContent.meeting;
+const dialogMethods = {
+  showModal: Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal"),
+  close: Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close"),
+};
+
+beforeEach(() => {
+  // Model only the browser dialog API's open/close events. Do not simulate
+  // focus containment or claim that JSDOM proves native top-layer behavior.
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value: function (this: HTMLDialogElement) { this.setAttribute("open", ""); } },
+    close: { configurable: true, value: function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    } },
+  });
+});
+
+afterEach(() => {
+  for (const [method, descriptor] of Object.entries(dialogMethods)) {
+    if (descriptor) Object.defineProperty(HTMLDialogElement.prototype, method, descriptor);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, method);
+  }
+  vi.unstubAllGlobals();
+});
+
+const validEntries = [
+  ["Namn", "Anna & Åke"],
+  ["E-post", "anna@example.se"],
+  ["Telefon (valfritt)", "070-123 45 67"],
+  ["Önskat datum", "2027-01-15"],
+  ["Önskad tid", "10:30"],
+  ["Vad har du tänkt?", "Dränering & stenläggning?\nÅterkom gärna med förslag!"],
+] as const;
+
+function renderMeeting(openDraft = vi.fn<(href: string) => void>()) {
+  render(<MeetingDialog open onClose={vi.fn()} content={text} recipient="linus.svardd@outlook.com" openDraft={openDraft} />);
+  return openDraft;
+}
+
+function fillValid(includePhone = true) {
+  for (const [label, value] of validEntries) {
+    if (label === "Telefon (valfritt)" && !includePhone) continue;
+    fireEvent.change(screen.getByLabelText(label, { exact: true }), { target: { value } });
+  }
+}
+
+function submit() {
+  fireEvent.submit(screen.getByRole("form", { name: "Boka möte" }));
+}
+
+describe("Meeting request", () => {
+  it("blocks blank, whitespace-only and malformed email values, labels errors and focuses the first invalid field", () => {
+    const openDraft = renderMeeting();
+    submit();
+    expect(screen.getByLabelText("Namn", { exact: true })).toHaveFocus();
+    for (const label of ["Namn", "E-post", "Önskat datum", "Önskad tid", "Vad har du tänkt?"]) {
+      expect(screen.getByLabelText(label, { exact: true })).toBeRequired();
+      expect(screen.getByLabelText(label, { exact: true })).toHaveAttribute("aria-invalid", "true");
+    }
+    expect(screen.getByLabelText("Telefon (valfritt)")).not.toBeRequired();
+    fillValid();
+    fireEvent.change(screen.getByLabelText("Namn", { exact: true }), { target: { value: "   " } });
+    submit();
+    expect(screen.getByLabelText("Namn", { exact: true })).toHaveAccessibleDescription("Ange ditt namn.");
+    fireEvent.change(screen.getByLabelText("Namn", { exact: true }), { target: { value: "Anna" } });
+    fireEvent.change(screen.getByLabelText("E-post", { exact: true }), { target: { value: "fel-adress" } });
+    submit();
+    expect(screen.getByLabelText("E-post", { exact: true })).toHaveFocus();
+    expect(screen.getByLabelText("E-post", { exact: true })).toHaveAccessibleDescription("Ange en giltig e-postadress, till exempel namn@foretag.se.");
+    expect(openDraft).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Mötesförfrågan att kopiera")).not.toBeInTheDocument();
+  });
+
+  it("prepares one complete addressed email, provides identical selectable recovery and never claims delivery", () => {
+    const openDraft = renderMeeting();
+    fillValid();
+    submit();
+    submit();
+    expect(openDraft).toHaveBeenCalledTimes(1);
+    const href = openDraft.mock.calls[0]?.[0];
+    expect(href).toBeDefined();
+    const url = new URL(href!);
+    expect(url.protocol).toBe("mailto:");
+    expect(url.pathname).toBe("linus.svardd@outlook.com");
+    expect(url.searchParams.get("subject")).toBe("Mötesförfrågan via webbplatsen");
+    const body = [
+      "Mötesförfrågan – önskad tid behöver bekräftas.",
+      "",
+      "Namn: Anna & Åke",
+      "E-post: anna@example.se",
+      "Telefon (valfritt): 070-123 45 67",
+      "Önskat datum: 2027-01-15",
+      "Önskad tid: 10:30",
+      "Vad har du tänkt?: Dränering & stenläggning?\nÅterkom gärna med förslag!",
+    ].join("\n");
+    expect(url.searchParams.get("body")).toBe(body);
+    const recovery = screen.getByRole("textbox", { name: "Mötesförfrågan att kopiera" });
+    expect(recovery).toHaveValue(`Till: linus.svardd@outlook.com\nÄmne: Mötesförfrågan via webbplatsen\n\n${body}`);
+    expect(recovery).toHaveAttribute("readonly");
+    expect(recovery).not.toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("inget har skickats av webbplatsen");
+    expect(screen.getByText(/När du själv har skickat mejlet gäller vår hälsning/)).toHaveTextContent("Tack! Vi kontaktar dig inom 24 timmar!");
+    expect(screen.getByText(/Detta är ingen bekräftelse/)).toHaveTextContent("Vi återkommer för att bekräfta önskad tid.");
+    expect(screen.getByRole("button", { name: "Öppna e-postutkast", exact: true })).toBeDisabled();
+  });
+
+  it("keeps input and recovery on opening failure, allows optional phone to be empty and offers explicit retry", () => {
+    const openDraft = vi.fn<(href: string) => void>().mockImplementationOnce(() => { throw new Error("No handler"); });
+    renderMeeting(openDraft);
+    fillValid(false);
+    submit();
+    expect(screen.getByRole("alert")).toHaveTextContent("E-postutkastet kunde inte öppnas");
+    for (const [label, value] of validEntries) {
+      expect(screen.getByLabelText(label, { exact: true })).toHaveValue(label === "Telefon (valfritt)" ? "" : value);
+    }
+    expect((screen.getByLabelText("Mötesförfrågan att kopiera") as HTMLTextAreaElement).value).toContain("Telefon (valfritt): Ej angivet");
+    submit();
+    expect(openDraft).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Försök öppna e-postutkastet igen" }));
+    expect(openDraft).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Skicka det själv");
+  });
+
+  it.each([
+    ["Namn", "Nytt namn"],
+    ["E-post", "ny@example.se"],
+    ["Telefon (valfritt)", "070-999 88 77"],
+    ["Önskat datum", "2027-02-20"],
+    ["Önskad tid", "14:45"],
+    ["Vad har du tänkt?", "Nytt projekt"],
+  ])("discards prepared feedback and recovery on editing %s, requiring explicit fresh preparation", (label, value) => {
+    const openDraft = renderMeeting();
+    fillValid();
+    submit();
+    const field = screen.getByLabelText(label, { exact: true });
+    fireEvent.change(field, { target: { value } });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Mötesförfrågan att kopiera")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Försök öppna e-postutkastet igen" })).not.toBeInTheDocument();
+    expect(openDraft).toHaveBeenCalledTimes(1);
+    submit();
+    expect(openDraft).toHaveBeenCalledTimes(2);
+    expect(new URL(openDraft.mock.calls[1]![0]).searchParams.get("body")).toContain(`${label}: ${value}`);
+  });
+
+  it.each([true, false])("opens from the %s desktop breakpoint, handles native Escape cancellation and restores visible navigation focus", async desktop => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: desktop })));
+    const user = userEvent.setup();
+    render(<SiteHomePage />);
+    const toggle = screen.getByRole("button", { name: siteContent.chrome.menuOpenLabel });
+    const desktopTrigger = within(screen.getByRole("navigation", { name: siteContent.chrome.navAriaLabel })).getByRole("button", { name: "Boka möte" });
+    let trigger = desktopTrigger;
+    if (!desktop) {
+      await user.click(toggle);
+      trigger = within(screen.getByRole("navigation", { name: siteContent.chrome.mobileNavAriaLabel })).getByRole("button", { name: "Boka möte" });
+    }
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    const dialog = screen.getByRole("dialog", { name: "Boka möte" });
+    expect(dialog).toHaveAccessibleDescription(/Vi återkommer för att bekräfta tiden/);
+    expect(within(dialog).getByLabelText("Namn", { exact: true })).toHaveFocus();
+    await user.tab();
+    expect(within(dialog).getByLabelText("E-post", { exact: true })).toHaveFocus();
+    await user.keyboard("anna@example.se");
+    await user.tab({ shift: true });
+    expect(within(dialog).getByLabelText("Namn", { exact: true })).toHaveFocus();
+    if (!desktop) expect(screen.queryByRole("navigation", { name: siteContent.chrome.mobileNavAriaLabel })).not.toBeInTheDocument();
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(desktop ? desktopTrigger : toggle).toHaveFocus();
+    // Reopening through navigation and the visible close control also works.
+    if (!desktop) await user.click(toggle);
+    await user.click(within(screen.getByRole("navigation", { name: desktop ? siteContent.chrome.navAriaLabel : siteContent.chrome.mobileNavAriaLabel })).getByRole("button", { name: "Boka möte" }));
+    await user.click(screen.getByRole("button", { name: "Stäng mötesförfrågan" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(desktop ? desktopTrigger : toggle).toHaveFocus();
+  });
+});

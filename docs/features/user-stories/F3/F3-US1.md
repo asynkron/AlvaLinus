@@ -21,11 +21,13 @@ As a property owner or project representative, I want to enter initial project d
 
 ## Variants
 
+- Boka möte in desktop/mobile navigation opens a native dialog on all existing routes. Required name, email, preferred date/time and message plus optional phone prepare a complete email draft. The visitor sends it themselves, and the company confirms the time. Every edit clears draft feedback; opening errors preserve input, duplicate submissions are blocked and retry/manual copying remain explicit. Escape and close controls restore focus to the desktop action or mobile menu toggle. See the [meeting variant](../../project-inquiry.md#meeting-request-variant-fk339) for the delivery boundary.
+
 - Customer types are Privatperson, Företag, and BRF eller fastighetsägare.
 - Services include the five offered areas and Annat.
 - Pool excavation is part of Grävjobb, not a separate Pool option.
 - A service-page inquiry action targets /kontakt/?tjanst=<service id> using the typed service record id; contact preselects the matching typed option and keeps manual change available. Direct /kontakt/ and home /#kontakt without context keep the first option; unknown or malformed context retains it and never becomes a new option or form content.
-- Required fields use browser-native validation; the site has no custom submit handler.
+- The Contact section's required fields use browser-native validation and it has no custom submit handler; the meeting dialog adds labeled Swedish validation and focuses the first invalid field.
 - Manual preparation also requires native validity. Its labeled read-only textarea includes recipient, subject and all four current values, including selected options and multiline Swedish text. Every control edit discards it; restoring old values cannot revive it without fresh valid preparation. No clipboard permission is required.
 - The same typed explanation and subject-bearing fallback email link appear inside the form on home and /kontakt/; aria-describedby associates the note with the form.
 
@@ -40,6 +42,8 @@ The mail handler may fail to open; the page cannot confirm acceptance or sending
 Use Förbered utkast att kopiera to prepare valid current input without opening email, then manually copy the recipient, subject and labeled details into webmail. The direct address link remains available but needs an email handler. No draft persists across reloads.
 
 ## Source and evidence
+
+- [MeetingDialog.tsx](../../../../src/components/MeetingDialog.tsx) owns the meeting variant. Its [rendered tests](../../../../src/components/MeetingDialog.test.tsx) cover validation, complete addressed draft/recovery, optional phone, opening failure, explicit retry, repeat-submission suppression, all six edit events and both navigation actions with focus restoration. The structured F3-US1 test references name these declarations. The open/close API fixture does not establish real browser focus containment or actual sending/delivery. Native quality owns execution.
 
 - [src/data/siteContent.ts](../../../../src/data/siteContent.ts)
 - [src/pages/SiteHomePage.tsx](../../../../src/pages/SiteHomePage.tsx)
