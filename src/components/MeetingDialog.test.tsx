@@ -110,7 +110,7 @@ describe("Meeting request", () => {
     expect(screen.getByRole("status")).toHaveTextContent("inget har skickats av webbplatsen");
     expect(screen.getByText(/När du själv har skickat mejlet gäller vår hälsning/)).toHaveTextContent("Tack! Vi kontaktar dig inom 24 timmar!");
     expect(screen.getByText(/Detta är ingen bekräftelse/)).toHaveTextContent("Vi återkommer för att bekräfta önskad tid.");
-    expect(screen.getByRole("button", { name: "Öppna e-postutkast", exact: true })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Öppna e-postutkast" })).toBeDisabled();
   });
 
   it("keeps input and recovery on opening failure, allows optional phone to be empty and offers explicit retry", () => {
