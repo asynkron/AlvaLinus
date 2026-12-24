@@ -122,7 +122,7 @@ describe("Meeting request", () => {
     for (const [label, value] of validEntries) {
       expect(screen.getByLabelText(label, { exact: true })).toHaveValue(label === "Telefon (valfritt)" ? "" : value);
     }
-    expect((screen.getByLabelText("Mötesförfrågan att kopiera") as HTMLTextAreaElement).value).toContain("Telefon (valfritt): Ej angivet");
+    expect((screen.getByRole("textbox", { name: "Mötesförfrågan att kopiera" }) as HTMLTextAreaElement).value).toContain("Telefon (valfritt): Ej angivet");
     submit();
     expect(openDraft).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Försök öppna e-postutkastet igen" }));
