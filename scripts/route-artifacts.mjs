@@ -829,6 +829,30 @@ function isDeclaredVisualAssetPath(assetPath) {
   );
 }
 
+// Inspect the installation path without executing third-party code. The
+// in-memory bootstrap test owns queue/loader ordering; artifact validation
+// additionally requires every emitted document to preserve that bootstrap.
+function documentGtmBootstrap(document) {
+  const head = document.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+  const scripts = [...head.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const loaders = scripts.filter((script) => script[2].includes("www.googletagmanager.com/gtm.js"));
+
+  if (
+    loaders.length !== 1 ||
+    (document.match(/www\.googletagmanager\.com\/gtm\.js/g) ?? []).length !== 1 ||
+    (document.match(/GTM-KB8XRDDL/g) ?? []).length !== 1 ||
+    /googletagmanager\.com\/gtag\/js/i.test(document) ||
+    /\bsrc\s*=|\btype\s*=/i.test(loaders[0][1])
+  ) {
+    return null;
+  }
+
+  const bootstrap = loaders[0][2].trim();
+  return bootstrap.includes("gtm.start") && bootstrap.includes("gtm.js") && bootstrap.includes("dataLayer")
+    ? bootstrap
+    : null;
+}
+
 export async function assertStaticRouteArtifacts({ routes, distDir, readFile, fontPreloadHrefs }) {
   const expectedPages = staticSubpageRoutes(routes).map((route) => ({
     href: route.href,
@@ -867,6 +891,13 @@ export async function assertStaticRouteArtifacts({ routes, distDir, readFile, fo
   }
 
   const notFoundHtmlPath = path.join(distDir, notFoundArtifactPath);
+  const gtmBootstrap = documentGtmBootstrap(rootHtml);
+
+  if (gtmBootstrap === null) {
+    throw new Error(
+      "Static route artifact check failed: the root document must carry exactly one inline GTM-KB8XRDDL head bootstrap without a standalone Google tag loader.",
+    );
+  }
 
   let notFoundHtml;
 
@@ -901,6 +932,12 @@ export async function assertStaticRouteArtifacts({ routes, distDir, readFile, fo
     );
   }
 
+  if (documentGtmBootstrap(notFoundHtml) !== gtmBootstrap) {
+    throw new Error(
+      `Static route artifact check failed: dist/${notFoundArtifactPath} must preserve the single root GTM bootstrap.`,
+    );
+  }
+
   const outcomes = await Promise.all(
     expectedPages.map(async (page) => {
       const routeHtmlPath = path.join(distDir, page.href.replace(/^\/+|\/+$/g, ""), "index.html");
@@ -909,6 +946,7 @@ export async function assertStaticRouteArtifacts({ routes, distDir, readFile, fo
         const routeHtml = await readFile(routeHtmlPath, "utf8");
 
         return documentCarriesRouteMetadata(routeHtml, page.metadata) &&
+          documentGtmBootstrap(routeHtml) === gtmBootstrap &&
           !documentCarriesHomeHeroPreload(routeHtml) &&
           documentCarriesExactlyOwnHeroPreload(routeHtml, page.heroPreloadLinkTag) &&
           (!expectFontPreloads || carriesExactlyExpectedFontPreloadLinkTags(routeHtml, expectedFontPreloadLinkTags))
