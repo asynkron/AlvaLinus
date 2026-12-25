@@ -26,3 +26,9 @@ For the shared project Contact form, keep manual preparation separate from the
 native email submit path. Gate it on current native validity, expose complete
 addressed selectable text, and discard it on every input/select edit. Restoring
 values must require explicit fresh preparation (fk311).
+
+For meeting requests, invalidate the prepared email, manual recovery text and
+opening-error feedback on every field edit, including optional phone. Retain
+input on opening errors, suppress repeated form submissions after preparation,
+and keep retry an explicit separate action. A mailto handoff cannot observe
+sending or delivery; never turn opening a draft into a receipt (fk339).

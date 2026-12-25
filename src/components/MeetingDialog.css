@@ -1,0 +1,36 @@
+.meeting-dialog {
+  width: min(42rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(20px, 4vw, 32px);
+  border: 0;
+  border-radius: 12px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: 0 16px 48px hsl(var(--foreground) / .25);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #64748b hsl(var(--secondary));
+}
+.meeting-dialog::backdrop { background: hsl(var(--foreground) / .7); }
+.meeting-dialog ::selection { background: hsl(var(--selection-background)); color: hsl(var(--selection-foreground)); }
+.meeting-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.meeting-heading h2 { font: 500 2rem/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+.meeting-close { display: grid; place-items: center; flex-shrink: 0; min-width: 44px; min-height: 44px; border-radius: 6px; }
+.meeting-close:hover { background: hsl(var(--secondary)); }
+.meeting-dialog p { margin: 16px 0; line-height: 1.65; overflow-wrap: anywhere; }
+.meeting-dialog #meeting-delivery, .meeting-field p { color: #526071; font-size: 14px; }
+.meeting-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 24px 0; }
+.meeting-field { display: grid; gap: 8px; min-width: 0; }
+.meeting-field label { font-size: 14px; font-weight: 600; }
+.meeting-wide { grid-column: 1 / -1; }
+.meeting-field input, .meeting-field textarea { width: 100%; min-width: 0; border: 1px solid #64748b; border-radius: 6px; background: hsl(var(--card)); padding: 12px; font: 400 16px/1.5 var(--font-sans); color: hsl(var(--foreground)); caret-color: hsl(var(--primary)); }
+.meeting-field textarea { resize: vertical; }
+.meeting-field [aria-invalid="true"] { border: 2px solid #9c2918; padding: 11px; }
+.meeting-dialog .meeting-error { color: #9c2918; font-size: 14px; }
+.meeting-dialog :is(input, textarea, button):focus-visible { outline: 3px solid hsl(var(--primary-hover)); outline-offset: 3px; }
+.meeting-dialog .meeting-submit { width: 100%; min-height: 48px; height: auto; white-space: normal; }
+.meeting-recovery { margin-top: 24px; padding-top: 8px; border-top: 1px solid #64748b; }
+.meeting-recovery .meeting-field { margin-top: 24px; }
+.meeting-field p { margin: 0; }
+@media (max-width: 540px) { .meeting-fields { grid-template-columns: minmax(0, 1fr); } }

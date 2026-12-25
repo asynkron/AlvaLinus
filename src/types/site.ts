@@ -294,6 +294,29 @@ export type SiteCalcMenu = {
   readonly links: readonly SiteLink[];
 };
 
+export type MeetingField = "name" | "email" | "phone" | "date" | "time" | "message";
+
+export type SiteMeeting = {
+  readonly title: string;
+  readonly intro: string;
+  readonly delivery: string;
+  readonly closeLabel: string;
+  readonly submitLabel: string;
+  readonly retryLabel: string;
+  readonly prepared: string;
+  readonly handoffError: string;
+  readonly errorSummary: string;
+  readonly conditionalThanks: string;
+  readonly draftLabel: string;
+  readonly draftHelp: string;
+  readonly subject: string;
+  readonly fields: Readonly<Record<MeetingField, {
+    readonly label: string;
+    readonly requiredMessage: string;
+    readonly invalidMessage?: string;
+  }>>;
+};
+
 export type SiteChrome = {
   readonly brand: SiteBrand;
   readonly skipLinkLabel: string;
@@ -379,5 +402,6 @@ export type SiteContent = {
   };
   readonly quote: SiteQuote;
   readonly inquiry: SiteInquiry;
+  readonly meeting: SiteMeeting;
   readonly chrome: SiteChrome;
 };

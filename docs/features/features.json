@@ -69,12 +69,22 @@
     },
     {
       "name": "Prepare an initial project inquiry",
-      "description": "Visitors collect initial project details, retain service-context selection, and prepare a complete selectable addressed draft for manual webmail copying or initiate the native email handoff.",
+      "description": "Visitors collect initial project details, retain service-context selection, and prepare a complete selectable addressed draft for manual webmail copying or initiate the native email handoff. Shared Boka möte navigation opens a meeting-request dialog with preferred date/time, explicit email-draft handoff and selectable manual recovery; sending and time confirmation remain external.",
       "document": "docs/features/project-inquiry.md",
-      "route_scope": "/, /kontakt/",
+      "route_scope": "/, /tjanster/, /stensattning/, /markarbete/, /gravjobb/, /dranering/, /tradgardsplanering/, /om-oss/, /kontakt/, /inhyrning/, /offertberakning/, /draneringsberakning/",
       "routes": [
         "/",
-        "/kontakt/"
+        "/tjanster/",
+        "/stensattning/",
+        "/markarbete/",
+        "/gravjobb/",
+        "/dranering/",
+        "/tradgardsplanering/",
+        "/om-oss/",
+        "/kontakt/",
+        "/inhyrning/",
+        "/offertberakning/",
+        "/draneringsberakning/"
       ],
       "code_paths": [
         {
@@ -92,9 +102,13 @@
         {
           "path": "src/types/site.ts",
           "description": "Static content and route contracts."
+        },
+        {
+          "path": "src/components/MeetingDialog.tsx",
+          "description": "Native modal meeting request, field validation, duplicate handoff protection and selectable addressed recovery."
         }
       ],
-      "reviewed_against_source": "2026-11-23",
+      "reviewed_against_source": "2026-12-25",
       "slice_refs": [],
       "entry_point_refs": []
     },

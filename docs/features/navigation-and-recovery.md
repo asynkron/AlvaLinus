@@ -180,14 +180,13 @@ technical evidence — in-memory fixture declarations over helper composition
 and emitted-document text; they do not establish browser font-fetch
 scheduling or rendered font timing. F1-US1 owns the service-card
 failure mappings; this supporting surface points to F1 rather than duplicating
-those story references. The same 2026-11-16 review maps the three tap-target
-declarations in
-[styles.header-nav-tap-targets.test.ts](../../src/styles.header-nav-tap-targets.test.ts)
-into F4-US1 as technical evidence: the `py-2` tap-target padding on the md+
-desktop nav element, links and both triggers, the unchanged mobile targets and
-`min-h-16` header row, and the at-least-32px computed tap height — source-text
-and Tailwind-compile evidence that does not render the header or measure real
-touch input. The 2026-11-18 `fk257` review maps the three footer tap-target
+those story references. fk339 removed the header's source-string guards and
+hard-coded Tailwind arithmetic: neither checked rendered target sizes. Existing
+route/menu interaction declarations remain, and the meeting dialog's navigation
+tests cover both menu entry points and responsive focus restoration. Desktop
+navigation now starts at 1024px to leave room for Boka möte; narrower widths use
+the mobile menu. Native dialog focus containment is browser-owned, not simulated
+by the in-memory fixture. The 2026-11-18 `fk257` review maps the three footer tap-target
 declarations in
 [styles.footer-tap-targets.test.ts](../../src/styles.footer-tap-targets.test.ts)
 into F4-US1 the same way: the inline-flex `py-2` tap-target padding on the

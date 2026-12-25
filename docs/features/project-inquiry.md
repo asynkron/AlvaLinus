@@ -43,6 +43,40 @@ restoring old values does not restore it without fresh valid preparation.
 
 ## Outcome and support
 
+### Meeting request variant (fk339)
+
+Shared desktop and mobile Boka möte actions open the native
+[MeetingDialog](../../src/components/MeetingDialog.tsx) without adding a route.
+It collects required Namn, E-post, Önskat datum, Önskad tid and Vad har du tänkt?,
+plus Telefon (valfritt). Inline Swedish errors identify invalid fields and focus
+the first one. The dialog initially focuses Namn, uses native modal keyboard
+containment and Escape cancellation, and restores focus to the desktop action
+or mobile menu toggle on close. Form values remain in page memory on close.
+
+Öppna e-postutkast prepares all six values for `linus.svardd@outlook.com` and
+attempts to open the visitor's email software. The visitor must review and send
+the email themselves. Further form submissions are suppressed until an edit;
+an explicit retry and complete read-only addressed text remain available.
+Opening errors preserve input. Every edit, including optional phone, discards
+prepared feedback and recovery text. Existing external drafts cannot be retracted.
+
+The desired date/time are preferences for company confirmation. The requested
+thank-you wording is explicitly conditional on the visitor sending the email;
+it is never a sent/received receipt. Missing mail handlers and subsequent
+delivery failures cannot be detected. Genuine automatic sending and receipt
+remain unavailable without a separate delivery-service decision, as recorded
+in ADR 0006. No service or persistent personal-data storage is introduced.
+
+[MeetingDialog.test.tsx](../../src/components/MeetingDialog.test.tsx) covers
+validation, independently expected draft content, optional phone, opening
+failure, retry, repeated submission, every field edit and both menu entry
+points with focus restoration/native cancel events. Its dialog API fixture
+models open/close only: it does not prove browser top-layer focus containment,
+responsive layout, mail-client execution or delivery. Native quality owns
+execution; these are source-reviewed mappings.
+
+### Existing project contact outcome
+
 Observable checks are locating the four controls and inspecting the configured
 recipient/subject handoff, and explaining the external send step and fallback
 before submitting. An actual send must be confirmed outside the site.
