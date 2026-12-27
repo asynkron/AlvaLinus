@@ -78,8 +78,9 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
-    // Avoid child-process startup stalls while keeping isolated test workers bounded.
+    // Avoid child-process IPC startup failures observed with the forks pool.
     pool: "threads",
+    // Bound concurrent worker startup on shared verification hosts.
     maxWorkers: 2,
     environment: "jsdom",
     globals: true,
