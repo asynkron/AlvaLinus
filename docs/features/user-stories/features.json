@@ -988,27 +988,6 @@
             },
             {
               "framework": "vitest",
-              "path": "src/styles.footer-tap-targets.test.ts",
-              "name": "blockifies every footer nav link and keeps the email link as an inline-flex target",
-              "evidence_type": "technical",
-              "supports": "Source-text check pins the footer page and services nav link classNames and the email link className as inline-flex targets carrying py-2, the tap-target padding fk257 delivered. It reads the page source only and does not render the footer or measure a browser."
-            },
-            {
-              "framework": "vitest",
-              "path": "src/styles.footer-tap-targets.test.ts",
-              "name": "keeps the footer identity, grid and list layout unchanged",
-              "evidence_type": "technical",
-              "supports": "Source-text check pins the unchanged four-column footer grid, the two nav list classNames, the footer shell element and colors, so the enlargement leaves the footer structure untouched."
-            },
-            {
-              "framework": "vitest",
-              "path": "src/styles.footer-tap-targets.test.ts",
-              "name": "reaches at least 36px of tap height for the unchanged text-sm footer links",
-              "evidence_type": "technical",
-              "supports": "Compiled-utility check computes the text-sm inline-flex py-2 target's line height plus vertical padding at at least 36px. Tailwind-compile evidence; it does not render the footer in a browser or measure real touch input."
-            },
-            {
-              "framework": "vitest",
               "path": "src/pages/SiteHomePage.test.tsx",
               "name": "offers the company phone contact with native keyboard access on %s",
               "evidence_type": "direct",
