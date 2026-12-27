@@ -4,6 +4,8 @@ import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { observeCheckoutRevision, writeQualityEvidence } from "./quality-evidence.mjs";
+import { clearQualityCompletion, runQualityLifecycle } from "./quality-lifecycle.mjs";
+import { resolveQualityEvidenceDirectory } from "./release-provenance.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const environment = { ...process.env };
@@ -67,11 +69,23 @@ async function typecheck() {
   await run(process.execPath, [path.join(root, "node_modules/typescript/bin/tsc"), "-b"]);
 }
 
-async function frontendBuild() {
+async function productionBuild() {
   await tools();
   await run(process.execPath, [path.join(root, "node_modules/vite/bin/vite.js"), "build"]);
+}
+
+async function staticRoutes() {
   await run(process.execPath, ["scripts/assert-static-routes.mjs"]);
+}
+
+async function visualAssets() {
   await run(process.execPath, ["scripts/assert-route-visual-assets.mjs"]);
+}
+
+async function frontendBuild() {
+  await productionBuild();
+  await staticRoutes();
+  await visualAssets();
 }
 
 async function build() {
@@ -80,8 +94,9 @@ async function build() {
 }
 
 async function tests(coverage = false) {
+  const directory = resolveQualityEvidenceDirectory(root);
+  await clearQualityCompletion(directory);
   await tools();
-  const directory = path.resolve(root, process.env.FAKTORIAL_QUALITY_EVIDENCE_DIR || ".faktorial/quality");
   await mkdir(directory, { recursive: true });
   const report = path.join(directory, "vitest-results.json");
   for (const file of [report, path.join(directory, "vitest-tests.quality-evidence.json")]) {
@@ -145,7 +160,17 @@ Usage: make <target>, make.cmd <target>, or node scripts/make.js <target>
     console.log(`Preflight ready: Node.js ${process.versions.node}, npm, and package-lock.json.`);
   },
   lint: typecheck,
-  quality: async () => { await build(); await tests(); },
+  quality: () => runQualityLifecycle({
+    root,
+    directory: resolveQualityEvidenceDirectory(root),
+    phases: {
+      typecheck,
+      "production-build": productionBuild,
+      "static-routes": staticRoutes,
+      "visual-assets": visualAssets,
+      tests,
+    },
+  }),
   coverage: () => tests(true),
   build,
   "frontend-build": frontendBuild,

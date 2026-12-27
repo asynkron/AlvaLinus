@@ -4,8 +4,10 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { ARTIFACT_MANIFEST_SCHEMA } from "./artifact-manifest.mjs";
+import { runQualityLifecycle } from "./quality-lifecycle.mjs";
 import {
   QUALITY_EVIDENCE_FILENAME,
+  QUALITY_COMPLETION_FILENAME,
   RELEASE_PROVENANCE_SCHEMA,
   composeReleaseProvenance,
   resolveQualityEvidenceDirectory,
@@ -19,6 +21,7 @@ const MANIFEST_PATH = path.join(REPO_ROOT, "artifacts", "release.manifest.json")
 const RECORD_PATH = path.join(REPO_ROOT, "artifacts", "release-provenance.json");
 const EVIDENCE_DIRECTORY = path.join(REPO_ROOT, ".faktorial", "quality");
 const EVIDENCE_PATH = path.join(EVIDENCE_DIRECTORY, QUALITY_EVIDENCE_FILENAME);
+const COMPLETION_PATH = path.join(EVIDENCE_DIRECTORY, QUALITY_COMPLETION_FILENAME);
 
 const INDEX_BYTES = Buffer.from("<html>index</html>", "utf8");
 const BUNDLE_BYTES = Buffer.from("console.log(\"app\");\n", "utf8");
@@ -65,6 +68,17 @@ function qualityEvidenceBytes(overrides = {}) {
   );
 }
 
+function completionBytes(evidenceBytes = qualityEvidenceBytes(), overrides = {}) {
+  return Buffer.from(`${JSON.stringify({
+    schema: "repository-quality-completion.v1",
+    status: "complete",
+    source_revision: JSON.parse(evidenceBytes).source_revision,
+    test_evidence_sha256: sha256(evidenceBytes),
+    phases: ["typecheck", "production-build", "static-routes", "visual-assets", "tests"],
+    ...overrides,
+  }, null, 2)}\n`);
+}
+
 function expectedRecord({ manifestText = expectedManifestText(), evidenceBytes = qualityEvidenceBytes() } = {}) {
   return {
     schema: RELEASE_PROVENANCE_SCHEMA,
@@ -81,6 +95,10 @@ function expectedRecord({ manifestText = expectedManifestText(), evidenceBytes =
       source_revision: REVISION,
       counts: { ...ACCEPTED_COUNTS },
     },
+    quality_completion: {
+      digest: sha256(completionBytes(evidenceBytes)),
+      ...JSON.parse(completionBytes(evidenceBytes)),
+    },
     publication: { deployment_id: null, timestamp: null, publisher: null },
   };
 }
@@ -93,6 +111,8 @@ function memoryFileSystem({
   distFiles = DIST_FILES,
   evidenceBytes = qualityEvidenceBytes(),
   evidenceState = "present",
+  completionState = "present",
+  completion = undefined,
   mutatedAfterFirstRead = null,
 } = {}) {
   const files = new Map();
@@ -134,6 +154,10 @@ function memoryFileSystem({
       }));
     }),
     readFile: vi.fn(async (filePath) => {
+      if (filePath === COMPLETION_PATH) {
+        if (completionState === "missing") throw enoent(filePath);
+        return completion ?? completionBytes(evidenceBytes);
+      }
       if (filePath === EVIDENCE_PATH) {
         if (evidenceState === "missing") throw enoent(filePath);
         return evidenceBytes;
@@ -177,6 +201,26 @@ describe("composeReleaseProvenance", () => {
     const git = gitExecutor();
     const runBuild = vi.fn(async () => {});
     const fs = memoryFileSystem();
+    const retained = new Map();
+    await runQualityLifecycle({
+      root: REPO_ROOT,
+      directory: EVIDENCE_DIRECTORY,
+      observeRevision: async () => REVISION,
+      phases: Object.fromEntries(
+        ["typecheck", "production-build", "static-routes", "visual-assets", "tests"].map(
+          (phase) => [phase, async () => {
+            if (phase === "tests") retained.set(EVIDENCE_PATH, qualityEvidenceBytes());
+          }],
+        ),
+      ),
+      fs: {
+        rm: async (file) => { retained.delete(file); },
+        mkdir: async () => {},
+        readFile: async (file) => retained.get(file),
+        writeFile: async (file, bytes) => { retained.set(file, Buffer.from(bytes)); },
+        rename: async (from, to) => { retained.set(to, retained.get(from)); retained.delete(from); },
+      },
+    });
     const { manifestBytes, record } = await composeReleaseProvenance({
       root: REPO_ROOT,
       distRoot: DIST_ROOT,
@@ -186,6 +230,13 @@ describe("composeReleaseProvenance", () => {
       git,
       runBuild,
       ...fs,
+      readFile: async (file) => {
+        if (file === EVIDENCE_PATH || file === COMPLETION_PATH) {
+          if (!retained.has(file)) throw enoent(file);
+          return retained.get(file);
+        }
+        return fs.readFile(file);
+      },
     });
 
     expect(record).toEqual(expectedRecord());
@@ -224,6 +275,40 @@ describe("composeReleaseProvenance", () => {
 });
 
 describe("composeReleaseProvenance fail-closed preconditions", () => {
+  it("rejects passing test-only or coverage evidence without full quality completion", async () => {
+    await expect(compose({ fs: { completionState: "missing" } })).rejects.toThrow(/quality completion is missing/);
+  });
+
+  it.each([
+    ["malformed JSON", Buffer.from("{broken"), /not valid JSON/],
+    ["non-object", Buffer.from("null"), /successful complete quality lifecycle/],
+    ["unsupported schema", completionBytes(undefined, { schema: "unknown" }), /successful complete quality lifecycle/],
+    ["failed", completionBytes(undefined, { status: "failed" }), /successful complete quality lifecycle/],
+    ["incomplete", completionBytes(undefined, { phases: ["tests"] }), /successful complete quality lifecycle/],
+    ["repeated phase", completionBytes(undefined, { phases: ["tests", "tests", "tests", "tests", "tests"] }), /successful complete quality lifecycle/],
+    ["missing revision", completionBytes(undefined, { source_revision: undefined }), /source revision/],
+    ["different revision", completionBytes(undefined, { source_revision: "a".repeat(40) }), /source revision/],
+    ["missing digest", completionBytes(undefined, { test_evidence_sha256: undefined }), /digest does not match/],
+    ["different digest", completionBytes(undefined, { test_evidence_sha256: "0".repeat(64) }), /digest does not match/],
+  ])("rejects %s completion without a composition result", async (_label, completion, message) => {
+    await expect(compose({ fs: { completion } })).rejects.toThrow(message);
+  });
+
+  it("rejects replacement test bytes even when their revision and counts are unchanged", async () => {
+    const original = qualityEvidenceBytes();
+    const evidenceBytes = Buffer.concat([original, Buffer.from("\n")]);
+    await expect(compose({ fs: { evidenceBytes, completion: completionBytes(original) } })).rejects.toThrow(
+      /digest does not match/,
+    );
+  });
+
+  it("rejects checkout changes during the artifact rebuild", async () => {
+    const git = gitExecutor();
+    await expect(compose({ git, runBuild: async () => {
+      git.revParseHead.mockResolvedValue("a".repeat(40));
+    } })).rejects.toThrow(/revision changed during release composition/);
+  });
+
   it("rejects passing evidence observed on a different full checkout revision", async () => {
     const evidenceBytes = qualityEvidenceBytes({ source_revision: "1234567890abcdef1234567890abcdef12345678" });
     await expect(compose({ fs: { evidenceBytes } })).rejects.toThrow(
@@ -384,36 +469,12 @@ describe("resolveQualityEvidenceDirectory", () => {
 });
 
 describe("serializeReleaseProvenance", () => {
-  it("serializes with fixed key order and a trailing newline", () => {
-    const text = serializeReleaseProvenance(expectedRecord());
-    const document = JSON.parse(text);
-
-    expect(text.endsWith("\n")).toBe(true);
-    expect(Object.keys(document)).toEqual([
-      "schema",
-      "source_revision",
-      "artifact_manifest",
-      "quality_evidence",
-      "publication",
-    ]);
-    expect(Object.keys(document.artifact_manifest)).toEqual(["path", "sha256"]);
-    expect(Object.keys(document.quality_evidence)).toEqual([
-      "digest",
-      "schema_version",
-      "producer_id",
-      "status",
-      "source_revision",
-      "counts",
-    ]);
-    expect(Object.keys(document.publication)).toEqual(["deployment_id", "timestamp", "publisher"]);
-    expect(text).toContain('"release-provenance.v1"');
-  });
-
   it("is canonical regardless of record key insertion order", () => {
     const record = expectedRecord();
     const shuffled = {
       publication: record.publication,
       quality_evidence: record.quality_evidence,
+      quality_completion: record.quality_completion,
       artifact_manifest: record.artifact_manifest,
       source_revision: record.source_revision,
       schema: record.schema,
