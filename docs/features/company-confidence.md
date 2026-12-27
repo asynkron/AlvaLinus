@@ -1,6 +1,6 @@
 # F2: Assess the company and working approach
 
-Reviewed: 2026-11-10. Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-27. Runtime: `ui`. Product role: `customer_outcome`.
 
 Prospective customers need to understand the stated approach and decide whether
 to discuss a project. This feature presents information; it does not certify
@@ -27,7 +27,10 @@ testimonial view or reference-project route to catalog separately.
 
 A visitor can locate the company description, explain the stated four steps
 and find the contact route to ask questions. These are proposed observable
-usability checks, not installed metrics. F4 supports reaching this information;
+usability checks, not observed metrics. The shared GTM installation and its
+unverified measurement boundary are documented under
+[F4](navigation-and-recovery.md#shared-external-tag-integration).
+F4 supports reaching this information;
 F1 supplies service context and F3 prepares the initial inquiry. There are no
 background relations, incoming backend ports or compliance verification services.
 
