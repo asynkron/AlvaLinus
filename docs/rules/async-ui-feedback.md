@@ -32,3 +32,7 @@ opening-error feedback on every field edit, including optional phone. Retain
 input on opening errors, suppress repeated form submissions after preparation,
 and keep retry an explicit separate action. A mailto handoff cannot observe
 sending or delivery; never turn opening a draft into a receipt (fk339).
+Share meeting validation and composition between explicit email submission and
+copy-only preparation. Manual preparation must not launch email or access the
+clipboard. Once prepared, require a separate explicit email-opening action;
+clear either preparation path on every edit, including edit-and-restore (fk359).

@@ -30,6 +30,7 @@
 .meeting-dialog .meeting-error { color: #9c2918; font-size: 14px; }
 .meeting-dialog :is(input, textarea, button):focus-visible { outline: 3px solid hsl(var(--primary-hover)); outline-offset: 3px; }
 .meeting-dialog .meeting-submit { width: 100%; min-height: 48px; height: auto; white-space: normal; }
+.meeting-actions { display: grid; gap: 12px; }
 .meeting-recovery { margin-top: 24px; padding-top: 8px; border-top: 1px solid #64748b; }
 .meeting-recovery .meeting-field { margin-top: 24px; }
 .meeting-field p { margin: 0; }

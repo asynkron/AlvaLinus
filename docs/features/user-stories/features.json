@@ -638,16 +638,16 @@
             {
               "framework": "vitest",
               "path": "src/components/MeetingDialog.test.tsx",
-              "name": "blocks blank, whitespace-only and malformed email values, labels errors and focuses the first invalid field",
+              "name": "blocks blank, whitespace-only and malformed email values, labels errors and focuses the first invalid field via $mode",
               "evidence_type": "direct",
-              "supports": "Meeting validation checks required fields, optional phone and focus/associated errors without external I/O."
+              "supports": "Email and manual preparation both check required fields, optional phone and independently expected Swedish focus/associated errors without external I/O or draft publication on invalid input."
             },
             {
               "framework": "vitest",
               "path": "src/components/MeetingDialog.test.tsx",
-              "name": "prepares one complete addressed email, provides identical selectable recovery and never claims delivery",
+              "name": "prepares one complete addressed email, provides identical selectable recovery and never claims delivery via $mode",
               "evidence_type": "direct",
-              "supports": "Independent expected recipient, subject and all six decoded values; recovery text, duplicate submission suppression and conditional thank-you guidance."
+              "supports": "Email and manual preparation expose independently expected recipient, subject and all six values in enabled read-only selectable text with accessible copy/send guidance. Manual preparation makes zero email-launch attempts until explicit opening; repeated or switched preparation is suppressed and thank-you guidance remains conditional."
             },
             {
               "framework": "vitest",
@@ -661,7 +661,14 @@
               "path": "src/components/MeetingDialog.test.tsx",
               "name": "discards prepared feedback and recovery on editing %s, requiring explicit fresh preparation",
               "evidence_type": "direct",
-              "supports": "Every meeting field edit discards feedback and recovery without opening email, then fresh submission carries current values."
+              "supports": "Every meeting field edit clears opening-error feedback and recovery, permits fresh manual preparation, then discards that manual draft on edit-and-restore without launching email. Fresh email submission carries current values."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/components/MeetingDialog.test.tsx",
+              "name": "retains manually prepared input and draft across close and reopen without launching email",
+              "evidence_type": "direct",
+              "supports": "Closing and reopening retains six input values and manual draft in page memory, restores initial focus and keeps repeated preparation from launching email. Does not establish browser top-layer behavior."
             },
             {
               "framework": "vitest",
@@ -692,7 +699,7 @@
             "The same typed explanation and subject-bearing fallback email link appear inside the form on home and /kontakt/; aria-describedby associates the note with the form.",
             "Home and /kontakt/ contact sections and the shared footer show 070-214 67 83 as tel:+46702146783 alongside linus.svardd@outlook.com; native links support keyboard focus.",
             "Manual preparation requires current native validity and displays recipient, subject and all four labeled values as selectable read-only text. Every control edit discards it; restoring old values requires fresh valid preparation. No clipboard permission is required.",
-            "Boka möte in desktop/mobile navigation opens a native dialog. Required name, email, date, time and message plus optional phone prepare a complete email draft. The visitor sends it themselves; preferred time is confirmed by the company. Every edit clears draft feedback; errors preserve input, duplicate submissions are blocked and retry/manual copying remain explicit."
+            "Boka möte in desktop/mobile navigation opens a native dialog. Required name, email, date, time and message plus optional phone prepare a complete email draft. Förbered mötesförfrågan att kopiera exposes addressed selectable text without opening email or accessing the clipboard; Öppna e-postutkast explicitly opens email. The visitor sends it themselves; preferred time is confirmed by the company. Every edit clears draft feedback; errors preserve input, duplicate preparations are blocked and retry/manual copying remain explicit. Closing and reopening retains input and draft in page memory."
           ],
           "expected_outcome": "A complete addressed selectable draft or a plain-text mail-client handoff with the configured recipient, subject and actual selected options; delivery is not established.",
           "failure_behavior": "The mail handler may fail to open; the page cannot confirm acceptance or sending. The meeting dialog labels validation errors, focuses the first invalid field, retains values on a synchronous draft-opening failure and provides selectable recovery even when a missing handler cannot be detected.",
