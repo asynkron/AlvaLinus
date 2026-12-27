@@ -323,6 +323,59 @@ describe("SiteHomePage", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/draneringsberakning/", "/offertberakning/#uppfart"]);
   });
 
+  it.each([
+    { variant: "desktop", origin: "summary" },
+    { variant: "desktop", origin: "link" },
+    { variant: "mobile", origin: "summary" },
+    { variant: "mobile", origin: "link" },
+  ])("dismisses the $variant Kalkyler disclosure with Escape from its $origin", ({ variant, origin }) => {
+    render(<SiteHomePage content={content} />);
+
+    const mobile = variant === "mobile";
+    const toggle = screen.getByRole("button", { name: menuOpenLabel });
+    if (mobile) fireEvent.click(toggle);
+    const navigation = screen.getByRole("navigation", { name: mobile ? mobileNavLabel : desktopNavLabel });
+    const summary = within(navigation).getByText(content.chrome.calcMenu.label);
+    const menu = summary.closest("details");
+    if (!menu) throw new Error("Missing rendered Kalkyler details element");
+
+    fireEvent.click(summary);
+    expect(menu).toHaveAttribute("open");
+    const focusedControl = origin === "summary" ? summary : within(menu).getByRole("link", { name: "Uppfart" });
+    focusedControl.focus();
+
+    // JSDOM does not move focus on Tab; verify native navigation is not cancelled.
+    for (const keyEvent of [{ key: "Tab" }, { key: "Tab", shiftKey: true }, { key: "ArrowDown" }]) {
+      expect(fireEvent.keyDown(focusedControl, keyEvent)).toBe(true);
+      expect(menu).toHaveAttribute("open");
+      expect(focusedControl).toHaveFocus();
+    }
+
+    fireEvent.keyDown(focusedControl, { key: "Escape" });
+    expect(menu).not.toHaveAttribute("open");
+    expect(summary).toHaveFocus();
+    if (mobile) {
+      expect(navigation).toBeInTheDocument();
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+    }
+
+    fireEvent.click(summary);
+    expect(menu).toHaveAttribute("open");
+    fireEvent.keyDown(summary, { key: "Escape" });
+    expect(menu).not.toHaveAttribute("open");
+    expect(summary).toHaveFocus();
+
+    fireEvent.keyDown(summary, { key: "Escape" });
+    if (mobile) {
+      expect(screen.queryByRole("navigation", { name: mobileNavLabel })).not.toBeInTheDocument();
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(toggle).toHaveFocus();
+    } else {
+      expect(menu).not.toHaveAttribute("open");
+      expect(summary).toHaveFocus();
+    }
+  });
+
   it("marks the active calculator link inside Kalkyler and highlights the group only on calculator pages", () => {
     const headerNav = () => within(screen.getByRole("banner")).getByRole("navigation", { name: desktopNavLabel });
     const summary = () => within(headerNav()).getByText(content.chrome.calcMenu.label);
