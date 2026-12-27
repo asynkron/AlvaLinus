@@ -952,9 +952,13 @@ describe("SiteHomePage", () => {
   });
 
   it("routes the drainage calculator path to the drainage quote page", async () => {
-    render(<SiteHomePage currentPath="/draneringsberakning/" content={content} />);
+    await act(async () => {
+      render(<SiteHomePage currentPath="/draneringsberakning/" content={content} />);
+      // Join the real lazy module load instead of racing the query's wall-clock timeout.
+      await import("./DrainageQuotePage");
+    });
 
-    expect(await screen.findByRole("heading", { name: "Vad kostar din dränering?", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Vad kostar din dränering?", level: 1 })).toBeInTheDocument();
     expect(screen.getByRole("spinbutton", { name: /Dräneringens längd/ })).toHaveValue(40);
     expect(screen.getByText(/inte en bindande offert/)).toBeInTheDocument();
   });
