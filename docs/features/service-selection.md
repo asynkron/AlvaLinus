@@ -1,6 +1,6 @@
 # F1: Choose a suitable groundworks service
 
-Reviewed: 2026-11-14. Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-27. Runtime: `ui`. Product role: `customer_outcome`.
 
 Visitors need to identify which service fits a property or construction project
 before asking for a discussion. The current result is service understanding and
@@ -43,7 +43,10 @@ backgrounds are not project case-study evidence.
 The visitor can select a matching service for a stated project and reach
 `/kontakt/` from that detail page with that service preselected in the
 inquiry form, still changeable. Those are observable task checks; no
-conversion analytics is installed. F4 supplies navigation/recovery. F2 explains
+service-conversion event is authored in the application. The shared GTM loader
+and unverified container configuration are documented under
+[F4](navigation-and-recovery.md#shared-external-tag-integration); this is not
+evidence of measured service conversion. F4 supplies navigation/recovery. F2 explains
 the shared process and company claims; F3 owns inquiry preparation. The
 drainage page's calculator band links to the visitor-driven preliminary
 estimate, which [F6](quote-calculators.md) owns; no service page creates an
