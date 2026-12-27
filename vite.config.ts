@@ -78,7 +78,7 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
-    // Bound fork startup on shared verification hosts rather than using every CPU.
+    // Bound concurrent worker startup on shared verification hosts.
     maxWorkers: 2,
     environment: "jsdom",
     globals: true,
