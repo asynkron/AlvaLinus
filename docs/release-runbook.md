@@ -32,7 +32,7 @@ Every release must stay traceable to four identities. Record them as you go
 | Identity | What to record | Where it comes from |
 | --- | --- | --- |
 | Source revision | Full commit SHA of the released checkout | `git rev-parse HEAD` in the prepared checkout |
-| Accepted quality identity | Identifier of the canonical `make quality` session that accepted the revision, plus its `quality-evidence.v1` output written under `FAKTORIAL_QUALITY_EVIDENCE_DIR` (default `.faktorial/quality`, outside Git) | The quality gate that accepted the revision |
+| Accepted quality identity | Identifier of the canonical `make quality` session that accepted the revision, plus its `quality-evidence.v1` test report and `repository-quality-completion.v1` completion record under `FAKTORIAL_QUALITY_EVIDENCE_DIR` (default `.faktorial/quality`, outside Git) | The quality gate that accepted the revision |
 | Artifact identity | A checksum manifest of the exact `dist/` tree that was published, generated and verified with `scripts/write-artifact-manifest.mjs` and `scripts/verify-artifact-manifest.mjs` | The checksum manifest commands in section 1 |
 | Publication identity | Deployment ID, timestamp, and publisher as the host records them | The hosting owner's supported publication procedure |
 
@@ -41,7 +41,8 @@ source that produced it and a rollback cannot prove what it restored.
 
 ### One composed command
 
-The checkout revision, artifact identity, and retained test evidence are
+The checkout revision, artifact identity, retained test evidence and full
+repository quality completion are
 composed into a single repo-owned command. The accepted canonical quality
 session must still be recorded separately:
 
@@ -59,16 +60,20 @@ the retained `quality-evidence.v1` session under `FAKTORIAL_QUALITY_EVIDENCE_DIR
 (default `.faktorial/quality`, outside Git) and requires it to be a complete
 session with at least one passed test and zero failed tests (skipped tests
 alongside passing tests are allowed) whose `source_revision` exactly matches
-the clean checkout's full revision; then writes
+the clean checkout's full revision; requires matching successful repository
+quality completion bound to the exact test-report bytes; then writes
 `artifacts/release-provenance.json` — a deterministic
 `release-provenance.v1` record joining the source revision, the artifact
 manifest's path and sha256 digest, and the quality evidence's digest, schema,
-producer, status, observed source revision, and test counts. It fails closed:
+producer, status, observed source revision, and test counts, plus the quality
+completion identity. It fails closed:
 if any precondition is
 unmet (dirty tree, failed build, manifest verification mismatch, missing,
 malformed, incomplete, failed, empty, all-skipped, unstamped, or different-revision
-test evidence), it exits nonzero with a descriptive message and writes no
-provenance record. Re-running it on identical inputs
+test evidence; absent, malformed, incomplete, failed, different-revision or
+different-digest completion; or a checkout changed during composition), it exits
+nonzero with a descriptive message and writes no new provenance record.
+Re-running it on identical inputs
 yields a byte-identical record with no timestamps or machine paths.
 
 `status: complete` means the test report is terminal, not that its tests
@@ -76,10 +81,49 @@ passed. The command accepts that report only after validating its counts and
 requiring positive passed and zero failed counts. The retained test evidence's
 source stamp binds it to the observed checkout revision, but does not contain
 the full canonical-gate verdict. A passing stamped report can also come from
-`make coverage`; it does not establish that the typecheck, build, or static
-route/asset gates passed. The operator must still connect the accepted
+`make coverage`. Composition therefore also requires the repository completion
+record described below. That record describes repository command success; it
+is not an authenticated Faktorial acceptance receipt, review approval,
+deployment or publication. The operator must still connect the accepted
 canonical quality session to the released revision before publication. The
 provenance command does not run quality or supply that acceptance evidence.
+
+### Full repository quality completion
+
+Only `make quality` / `make.cmd quality` publishes
+`repository-quality.completion.json` alongside the retained test report. Before
+Git observation or any phase (including dependency preparation), it removes
+stale completion and temporary completion files. It observes the full checkout
+revision, runs strict TypeScript, the production build, static-route checks,
+visual-asset checks and one Vitest session, validates the retained test report,
+and observes Git again. Any failed phase, unavailable Git or changed revision
+prevents completion. Successful publication uses a temporary file and atomic
+rename; failed publication removes temporary output.
+
+The `repository-quality-completion.v1` JSON contains `status: complete`,
+`source_revision`, the SHA-256 of the exact retained test-evidence bytes as
+`test_evidence_sha256`, and the ordered successful `phases`: `typecheck`,
+`production-build`, `static-routes`, `visual-assets`, `tests`. `make coverage`
+clears completion before starting; standalone build never creates it. Replacing
+the test report with different bytes invalidates an older completion even when
+its revision and counts are unchanged. Keep the evidence directory outside
+`dist/` and Git; the quality lifecycle rejects an evidence directory inside
+`dist/`. Commit observation does not attest to the absence of uncommitted edits
+during quality; release composition separately requires a clean checkout.
+
+The additive `quality_completion` field in `release-provenance.v1` retains the
+SHA-256 `digest` of the raw completion bytes and its `schema`, `status`,
+`source_revision`, `test_evidence_sha256` and `phases`. Existing provenance
+fields, test envelope/payload schemas and publication placeholders are
+unchanged. Consumers that ignore additive fields remain compatible; release
+composition itself rejects older evidence lacking completion. Fixed key order
+and no timestamps or machine paths keep identical inputs byte-identical.
+
+If either retained file is missing, invalid or mismatched, rerun full canonical
+quality on the intended revision (Faktorial agents request native verification),
+retain both files with its acceptance identity, and retry composition. Do not
+hand-edit completion, copy a test-only report into a release record or relabel
+old evidence. Neither coverage nor rebuilding alone repairs missing completion.
 
 ### Retained test evidence contract and recovery
 

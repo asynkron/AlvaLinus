@@ -16,6 +16,9 @@ export const DEFAULT_QUALITY_EVIDENCE_DIRECTORY = ".faktorial/quality";
 export const QUALITY_EVIDENCE_FILENAME = "vitest-tests.quality-evidence.json";
 export const QUALITY_EVIDENCE_SCHEMA = "quality-evidence.v1";
 export const QUALITY_EVIDENCE_PRODUCER_ID = "vitest-tests";
+export const QUALITY_COMPLETION_FILENAME = "repository-quality.completion.json";
+export const QUALITY_COMPLETION_SCHEMA = "repository-quality-completion.v1";
+export const QUALITY_PHASES = Object.freeze(["typecheck", "production-build", "static-routes", "visual-assets", "tests"]);
 
 // Full commit SHAs: classic SHA-1 repositories (40) and SHA-256 repositories (64).
 const FULL_REVISION_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -96,7 +99,7 @@ function requireTestCounts(counts) {
   return normalized;
 }
 
-function requireAcceptedQualityEvidence(bytes, revision) {
+export function requireAcceptedQualityEvidence(bytes, revision) {
   let document;
   try {
     document = JSON.parse(bytes.toString("utf8"));
@@ -152,6 +155,35 @@ function requireAcceptedQualityEvidence(bytes, revision) {
     status: document.status,
     source_revision: document.source_revision,
     counts,
+  };
+}
+
+function requireQualityCompletion(bytes, revision, testDigest) {
+  let document;
+  try {
+    document = JSON.parse(bytes.toString("utf8"));
+  } catch {
+    throw new Error("Repository quality completion is not valid JSON.");
+  }
+  if (!document || typeof document !== "object" || Array.isArray(document) ||
+      document.schema !== QUALITY_COMPLETION_SCHEMA || document.status !== "complete" ||
+      !Array.isArray(document.phases) || document.phases.length !== QUALITY_PHASES.length ||
+      !QUALITY_PHASES.every((phase, index) => document.phases[index] === phase)) {
+    throw new Error("Repository quality completion must describe a successful complete quality lifecycle.");
+  }
+  if (!FULL_REVISION_PATTERN.test(document.source_revision) || document.source_revision !== revision) {
+    throw new Error("Repository quality completion source revision does not match the checkout revision.");
+  }
+  if (document.test_evidence_sha256 !== testDigest) {
+    throw new Error("Repository quality completion digest does not match the retained test evidence bytes.");
+  }
+  return {
+    digest: sha256(bytes),
+    schema: document.schema,
+    status: document.status,
+    source_revision: document.source_revision,
+    test_evidence_sha256: document.test_evidence_sha256,
+    phases: [...document.phases],
   };
 }
 
@@ -221,6 +253,19 @@ export async function composeReleaseProvenance({
     throw error;
   }
   const qualityEvidence = requireAcceptedQualityEvidence(evidenceBytes, revision);
+  let completionBytes;
+  try {
+    completionBytes = await readFile(path.join(evidenceDirectory, QUALITY_COMPLETION_FILENAME));
+  } catch (error) {
+    if (error instanceof Error && error.code === "ENOENT") {
+      throw new Error("Repository quality completion is missing. Run make quality on the release checkout.");
+    }
+    throw error;
+  }
+  const qualityCompletion = requireQualityCompletion(completionBytes, revision, qualityEvidence.digest);
+  if (await requireCleanCheckoutRevision(git) !== revision) {
+    throw new Error("Checkout source revision changed during release composition.");
+  }
 
   return {
     manifestBytes,
@@ -232,6 +277,7 @@ export async function composeReleaseProvenance({
         sha256: sha256(manifestBytes),
       },
       quality_evidence: qualityEvidence,
+      quality_completion: qualityCompletion,
       publication: {
         deployment_id: null,
         timestamp: null,
@@ -275,6 +321,14 @@ export function serializeReleaseProvenance(record) {
           failed: record.quality_evidence.counts.failed,
           skipped: record.quality_evidence.counts.skipped,
         },
+      },
+      quality_completion: {
+        digest: record.quality_completion.digest,
+        schema: record.quality_completion.schema,
+        status: record.quality_completion.status,
+        source_revision: record.quality_completion.source_revision,
+        test_evidence_sha256: record.quality_completion.test_evidence_sha256,
+        phases: record.quality_completion.phases,
       },
       publication: {
         deployment_id: record.publication.deployment_id,
