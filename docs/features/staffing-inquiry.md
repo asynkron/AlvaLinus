@@ -1,6 +1,6 @@
 # F5: Prepare a company staffing inquiry
 
-Reviewed: 2026-11-22. Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-27. Runtime: `ui`. Product role: `customer_outcome`.
 
 Companies that need hired help can prepare a staffing inquiry addressed to the
 company. The website cannot establish that an email was sent, delivered or
@@ -58,8 +58,11 @@ company details, an invalid email and
 a negative rate, and inspecting the drafted recipient, subject and body after a
 valid submit. The same composition also renders a read-only selectable textarea
 with recipient, subject and labeled body, even when the injected mail opener does
-nothing. Swedish characters and internal newlines are preserved. An actual send must be confirmed outside the site. No funnel
-measurement, delivery tracking or response-time metric is installed. F4
+nothing. Swedish characters and internal newlines are preserved. An actual send
+must be confirmed outside the site. The application authors no staffing-conversion
+event, delivery tracking or response-time metric. The shared GTM loader's
+published container behavior remains unverified; see
+[F4](navigation-and-recovery.md#shared-external-tag-integration). F4
 supplies navigation. Both this form and the F3 customer inquiry use an external
 email handoff with no backend or persistent draft. F5 additionally provides
 custom validation, draft feedback and selectable draft text; that feedback is
@@ -105,12 +108,13 @@ opened for invalid input. The mail-draft declaration checks the recipient,
 subject, labeled body values, the self-send confirmation and the fallback link;
 a separate declaration checks phone and organization dashes in both outputs.
 These existing page cases also inspect the selectable textarea against independent
-expected recipient, subject and body values, including multiline Swedish text. F5-US2 additionally maps
-`carries a stated momsstatus into the mail draft beside the offered rate` and
-`keeps the mail draft byte-identical to the declared body when momsstatus is omitted`:
-these inspect the decoded draft at an injected opener, including the selected
-exklusive moms variant and omission without an invented basis. They do not launch
-an email client or prove delivery. The helper declaration checks
+expected recipient, subject and body values, including multiline Swedish text.
+F5-US2 maps `discards the prepared draft when momsstatus changes to '%s'` for
+both selecting and clearing a basis: after explicit resubmission it checks the
+decoded rate line and selectable draft with the stated basis or its omission.
+The older standalone stated/omitted-basis declarations are absent and are no
+longer mapped. These cases do not launch an email client or prove delivery.
+The helper declaration checks
 the validation function directly, including optional fields staying outside
 the error set. These are in-memory DOM assertions; they do not send email or
 establish responsive layout in a browser. The 2026-11-11 review additionally
