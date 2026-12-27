@@ -78,6 +78,8 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
+    // Keep fork startup bounded when native quality jobs share the worker host.
+    maxWorkers: 2,
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
