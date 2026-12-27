@@ -190,12 +190,11 @@ route/menu interaction declarations remain, and the meeting dialog's navigation
 tests cover both menu entry points and responsive focus restoration. Desktop
 navigation now starts at 1024px to leave room for Boka möte; narrower widths use
 the mobile menu. Native dialog focus containment is browser-owned, not simulated
-by the in-memory fixture. The 2026-11-18 `fk257` review maps the three footer tap-target
-declarations in
-[styles.footer-tap-targets.test.ts](../../src/styles.footer-tap-targets.test.ts)
-into F4-US1 the same way: the inline-flex `py-2` tap-target padding on the
-footer's page, service and email links, the unchanged footer identity, grid and
-list layout, and the at-least-36px computed tap height.
+by the in-memory fixture. fk356 also removed the footer and inventory
+source-string guards and
+hard-coded utility arithmetic. Those checks did not measure rendered targets.
+Existing route-registry and footer email DOM cases remain in SiteHomePage.test.tsx;
+actual rendered tap sizes remain unverified.
 
 ## Shared external tag integration
 

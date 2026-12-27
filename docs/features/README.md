@@ -20,6 +20,10 @@ reference names were checked against current source text; this does not prove
 every assertion's scope or execute any test. Existing route/menu, Kalkyler,
 meeting-dialog and calculator coverage remains. No product behavior changes.
 
+The footer guards were removed in fk356: source-string pins and hard-coded
+utility arithmetic did not measure rendered targets. Existing navigation DOM
+coverage remains; actual rendered tap sizes are unverified.
+
 This catalog maps the static Swedish Svärd Entreprenad site to visitor outcomes.
 It is product-development input, not a claim of completed construction work,
 email delivery or measured conversions.
@@ -163,7 +167,6 @@ there is no delivery assurance or privacy/compliance verdict.
   [styles.reduced-motion.test.ts](../../src/styles.reduced-motion.test.ts),
   [styles.page-accent-contrast.test.ts](../../src/styles.page-accent-contrast.test.ts),
   [styles.quote-focus-zoom.test.ts](../../src/styles.quote-focus-zoom.test.ts),
-  [styles.footer-tap-targets.test.ts](../../src/styles.footer-tap-targets.test.ts)
   and [tailwind.primary-hover-utility.test.ts](../../src/tailwind.primary-hover-utility.test.ts).
   `direct` means
   the assertion checks the stated user-visible facet, not every step of a story.
