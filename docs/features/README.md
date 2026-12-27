@@ -119,10 +119,11 @@ recompressed the three largest hero WebPs in place without catalog impact, and
 `fk257` (PR #165, `0a5964d`) enlarged the footer nav and email tap targets.
 This 2026-11-18 review completes the reconciliation from a fresh source read:
 it folds the note-carrying share prose into the F6 records with the eight new
-note declarations mapped into the F6-US2 and F6-US4 records, maps the three
-footer tap-target declarations into F4-US1, adds
-[styles.footer-tap-targets.test.ts](../../src/styles.footer-tap-targets.test.ts)
-to the test-reference list, and re-stamps the F4 and F6 records.
+note declarations mapped into the F6-US2 and F6-US4 records, historically mapped
+footer guards and re-stamped F4/F6. The footer guards
+were removed in fk356: source-string pins and hard-coded utility arithmetic
+did not measure rendered targets. Existing navigation DOM coverage remains;
+actual rendered tap sizes are unverified.
 
 The 2026-11-19 F5 review reconciles the shipped optional momsstatus selection
 and its stated/omitted draft variants across the retained capability and
@@ -265,7 +266,6 @@ does not provide persistence, delivery assurance or a privacy/compliance verdict
   [styles.reduced-motion.test.ts](../../src/styles.reduced-motion.test.ts),
   [styles.page-accent-contrast.test.ts](../../src/styles.page-accent-contrast.test.ts),
   [styles.quote-focus-zoom.test.ts](../../src/styles.quote-focus-zoom.test.ts),
-  [styles.footer-tap-targets.test.ts](../../src/styles.footer-tap-targets.test.ts)
   and [tailwind.primary-hover-utility.test.ts](../../src/tailwind.primary-hover-utility.test.ts).
   `direct` means
   the assertion checks the stated user-visible facet, not every step of a story.
