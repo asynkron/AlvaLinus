@@ -57,41 +57,44 @@ function submit() {
   fireEvent.submit(screen.getByRole("form", { name: "Boka möte" }));
 }
 
+function prepareCopy() {
+  fireEvent.click(screen.getByRole("button", { name: "Förbered mötesförfrågan att kopiera" }));
+}
+
+const preparationActions = [{ mode: "email", prepare: submit }, { mode: "manual", prepare: prepareCopy }];
+
 describe("Meeting request", () => {
-  it("blocks blank, whitespace-only and malformed email values, labels errors and focuses the first invalid field", () => {
+  it.each(preparationActions)("blocks blank, whitespace-only and malformed email values, labels errors and focuses the first invalid field via $mode", ({ prepare }) => {
     const openDraft = renderMeeting();
-    submit();
+    prepare();
     expect(screen.getByLabelText("Namn", { exact: true })).toHaveFocus();
     for (const label of ["Namn", "E-post", "Önskat datum", "Önskad tid", "Vad har du tänkt?"]) {
       expect(screen.getByLabelText(label, { exact: true })).toBeRequired();
       expect(screen.getByLabelText(label, { exact: true })).toHaveAttribute("aria-invalid", "true");
     }
+    for (const error of ["Ange ditt namn.", "Ange din e-postadress.", "Välj önskat datum.", "Välj önskad tid.", "Berätta vad du har tänkt."]) {
+      expect(screen.getByText(error)).toBeInTheDocument();
+    }
     expect(screen.getByLabelText("Telefon (valfritt)")).not.toBeRequired();
     fillValid();
     fireEvent.change(screen.getByLabelText("Namn", { exact: true }), { target: { value: "   " } });
-    submit();
+    prepare();
     expect(screen.getByLabelText("Namn", { exact: true })).toHaveAccessibleDescription("Ange ditt namn.");
     fireEvent.change(screen.getByLabelText("Namn", { exact: true }), { target: { value: "Anna" } });
     fireEvent.change(screen.getByLabelText("E-post", { exact: true }), { target: { value: "fel-adress" } });
-    submit();
+    prepare();
     expect(screen.getByLabelText("E-post", { exact: true })).toHaveFocus();
     expect(screen.getByLabelText("E-post", { exact: true })).toHaveAccessibleDescription("Ange en giltig e-postadress, till exempel namn@foretag.se.");
     expect(openDraft).not.toHaveBeenCalled();
     expect(screen.queryByLabelText("Mötesförfrågan att kopiera")).not.toBeInTheDocument();
   });
 
-  it("prepares one complete addressed email, provides identical selectable recovery and never claims delivery", () => {
+  it.each(preparationActions)("prepares one complete addressed email, provides identical selectable recovery and never claims delivery via $mode", ({ prepare }) => {
     const openDraft = renderMeeting();
     fillValid();
+    prepare();
+    prepareCopy();
     submit();
-    submit();
-    expect(openDraft).toHaveBeenCalledTimes(1);
-    const href = openDraft.mock.calls[0]?.[0];
-    expect(href).toBeDefined();
-    const url = new URL(href!);
-    expect(url.protocol).toBe("mailto:");
-    expect(url.pathname).toBe("linus.svardd@outlook.com");
-    expect(url.searchParams.get("subject")).toBe("Mötesförfrågan via webbplatsen");
     const body = [
       "Mötesförfrågan – önskad tid behöver bekräftas.",
       "",
@@ -102,15 +105,37 @@ describe("Meeting request", () => {
       "Önskad tid: 10:30",
       "Vad har du tänkt?: Dränering & stenläggning?\nÅterkom gärna med förslag!",
     ].join("\n");
-    expect(url.searchParams.get("body")).toBe(body);
+    if (prepare === submit) {
+      expect(openDraft).toHaveBeenCalledTimes(1);
+      const url = new URL(openDraft.mock.calls[0]![0]);
+      expect(url.protocol).toBe("mailto:");
+      expect(url.pathname).toBe("linus.svardd@outlook.com");
+      expect(url.searchParams.get("subject")).toBe("Mötesförfrågan via webbplatsen");
+      expect(url.searchParams.get("body")).toBe(body);
+    } else {
+      expect(openDraft).not.toHaveBeenCalled();
+    }
     const recovery = screen.getByRole("textbox", { name: "Mötesförfrågan att kopiera" });
     expect(recovery).toHaveValue(`Till: linus.svardd@outlook.com\nÄmne: Mötesförfrågan via webbplatsen\n\n${body}`);
     expect(recovery).toHaveAttribute("readonly");
     expect(recovery).not.toBeDisabled();
+    expect(recovery).toHaveAccessibleDescription(/Markera och kopiera hela texten.*Använd mottagaren och ämnet som anges och skicka själv/);
+    recovery.focus();
+    (recovery as HTMLTextAreaElement).select();
+    expect(recovery).toHaveFocus();
+    expect((recovery as HTMLTextAreaElement).selectionStart).toBe(0);
+    expect((recovery as HTMLTextAreaElement).selectionEnd).toBe((recovery as HTMLTextAreaElement).value.length);
     expect(screen.getByRole("status")).toHaveTextContent("inget har skickats av webbplatsen");
     expect(screen.getByText(/När du själv har skickat mejlet gäller vår hälsning/)).toHaveTextContent("Tack! Vi kontaktar dig inom 24 timmar!");
     expect(screen.getByText(/Detta är ingen bekräftelse/)).toHaveTextContent("Vi återkommer för att bekräfta önskad tid.");
-    expect(screen.getByRole("button", { name: "Öppna e-postutkast" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Förbered mötesförfrågan att kopiera" })).toBeDisabled();
+    expect(within(screen.getByRole("form", { name: "Boka möte" })).getAllByRole("button", { name: "Öppna e-postutkast" })[0]).toBeDisabled();
+    if (prepare === prepareCopy) {
+      fireEvent.click(within(screen.getByRole("region", { name: "Mötesförfrågan att kopiera" })).getByRole("button", { name: "Öppna e-postutkast" }));
+      expect(openDraft).toHaveBeenCalledTimes(1);
+      expect(new URL(openDraft.mock.calls[0]![0]).searchParams.get("body")).toBe(body);
+      expect(screen.getByRole("button", { name: "Försök öppna e-postutkastet igen" })).toBeEnabled();
+    }
   });
 
   it("keeps input and recovery on opening failure, allows optional phone to be empty and offers explicit retry", () => {
@@ -139,18 +164,50 @@ describe("Meeting request", () => {
     ["Önskad tid", "14:45"],
     ["Vad har du tänkt?", "Nytt projekt"],
   ])("discards prepared feedback and recovery on editing %s, requiring explicit fresh preparation", (label, value) => {
-    const openDraft = renderMeeting();
+    const openDraft = renderMeeting(vi.fn<(href: string) => void>(() => { throw new Error("No handler"); }));
     fillValid();
     submit();
     const field = screen.getByLabelText(label, { exact: true });
+    const original = (field as HTMLInputElement | HTMLTextAreaElement).value;
     fireEvent.change(field, { target: { value } });
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Mötesförfrågan att kopiera")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Försök öppna e-postutkastet igen" })).not.toBeInTheDocument();
     expect(openDraft).toHaveBeenCalledTimes(1);
+    prepareCopy();
+    expect((screen.getByRole("textbox", { name: "Mötesförfrågan att kopiera" }) as HTMLTextAreaElement).value).toContain(`${label}: ${value}`);
+    fireEvent.change(field, { target: { value: original } });
+    expect(screen.queryByLabelText("Mötesförfrågan att kopiera")).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Förbered mötesförfrågan att kopiera" })).toBeEnabled();
+    expect(openDraft).toHaveBeenCalledTimes(1);
+    prepareCopy();
+    expect((screen.getByRole("textbox", { name: "Mötesförfrågan att kopiera" }) as HTMLTextAreaElement).value).toContain(`${label}: ${original}`);
+    submit();
+    expect(openDraft).toHaveBeenCalledTimes(1);
+    fireEvent.change(field, { target: { value } });
     submit();
     expect(openDraft).toHaveBeenCalledTimes(2);
     expect(new URL(openDraft.mock.calls[1]![0]).searchParams.get("body")).toContain(`${label}: ${value}`);
+  });
+
+  it("retains manually prepared input and draft across close and reopen without launching email", () => {
+    const openDraft = vi.fn<(href: string) => void>();
+    const props = { onClose: vi.fn(), content: text, recipient: "linus.svardd@outlook.com", openDraft };
+    const { rerender } = render(<MeetingDialog {...props} open />);
+    fillValid();
+    prepareCopy();
+    const prepared = (screen.getByRole("textbox", { name: "Mötesförfrågan att kopiera" }) as HTMLTextAreaElement).value;
+    rerender(<MeetingDialog {...props} open={false} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    rerender(<MeetingDialog {...props} open />);
+    expect(screen.getByLabelText("Namn", { exact: true })).toHaveFocus();
+    for (const [label, value] of validEntries) expect(screen.getByLabelText(label, { exact: true })).toHaveValue(value);
+    expect(screen.getByRole("textbox", { name: "Mötesförfrågan att kopiera" })).toHaveValue(prepared);
+    prepareCopy();
+    submit();
+    expect(openDraft).not.toHaveBeenCalled();
   });
 
   it.each([true, false])("opens from the %s desktop breakpoint, handles native Escape cancellation and restores visible navigation focus", async desktop => {

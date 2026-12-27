@@ -302,6 +302,7 @@ export type SiteMeeting = {
   readonly delivery: string;
   readonly closeLabel: string;
   readonly submitLabel: string;
+  readonly prepareLabel: string;
   readonly retryLabel: string;
   readonly prepared: string;
   readonly handoffError: string;

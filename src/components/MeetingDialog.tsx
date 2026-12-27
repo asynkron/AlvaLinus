@@ -35,6 +35,7 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState<Partial<Record<MeetingField, string>>>({});
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [handoffAttempted, setHandoffAttempted] = useState(false);
   const [handoffFailed, setHandoffFailed] = useState(false);
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
   }, [open]);
 
   function launch(prepared: Draft) {
+    setHandoffAttempted(true);
     setHandoffFailed(false);
     try {
       openDraft(prepared.href);
@@ -59,8 +61,11 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    prepare(event.currentTarget, true);
+  }
+
+  function prepare(form: HTMLFormElement, openEmail: boolean) {
     if (attempted.current) return;
-    const form = event.currentTarget;
     const nextErrors: Partial<Record<MeetingField, string>> = {};
     for (const { key } of fields) {
       const control = form.elements.namedItem(key);
@@ -90,7 +95,7 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
     };
     attempted.current = true;
     setDraft(prepared);
-    launch(prepared);
+    if (openEmail) launch(prepared);
   }
 
   return (
@@ -132,6 +137,7 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
                 const value = event.target.value;
                 attempted.current = false;
                 setDraft(null);
+                setHandoffAttempted(false);
                 setHandoffFailed(false);
                 setValues((current) => ({ ...current, [key]: value }));
                 setErrors((current) => ({ ...current, [key]: undefined }));
@@ -154,13 +160,19 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
             );
           })}
         </div>
-        <Button type="submit" className="meeting-submit" disabled={draft !== null}>{content.submitLabel}</Button>
+        <div className="meeting-actions">
+          <Button type="submit" className="meeting-submit" disabled={draft !== null}>{content.submitLabel}</Button>
+          <Button type="button" variant="outline" className="meeting-submit" disabled={draft !== null} onClick={(event) => {
+            const form = event.currentTarget.form;
+            if (form) prepare(form, false);
+          }}>{content.prepareLabel}</Button>
+        </div>
         {draft ? (
           <section className="meeting-recovery" aria-label={content.draftLabel}>
             <p role={handoffFailed ? "alert" : "status"} className={handoffFailed ? "meeting-error" : undefined}>
               {handoffFailed ? content.handoffError : content.prepared}
             </p>
-            <Button type="button" variant="outline" className="meeting-submit" onClick={() => launch(draft)}>{content.retryLabel}</Button>
+            <Button type="button" variant="outline" className="meeting-submit" onClick={() => launch(draft)}>{handoffAttempted ? content.retryLabel : content.submitLabel}</Button>
             <div className="meeting-field">
               <label htmlFor="meeting-draft">{content.draftLabel}</label>
               <p id="meeting-draft-help">{content.draftHelp}</p>

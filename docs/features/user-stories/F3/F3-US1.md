@@ -21,7 +21,7 @@ As a property owner or project representative, I want to enter initial project d
 
 ## Variants
 
-- Boka möte in desktop/mobile navigation opens a native dialog on all existing routes. Required name, email, preferred date/time and message plus optional phone prepare a complete email draft. The visitor sends it themselves, and the company confirms the time. Every edit clears draft feedback; opening errors preserve input, duplicate submissions are blocked and retry/manual copying remain explicit. Escape and close controls restore focus to the desktop action or mobile menu toggle. See the [meeting variant](../../project-inquiry.md#meeting-request-variant-fk339) for the delivery boundary.
+- Boka möte in desktop/mobile navigation opens a native dialog on all existing routes. Required name, email, preferred date/time and message plus optional phone prepare a complete email draft. Förbered mötesförfrågan att kopiera exposes the addressed selectable draft without opening email or accessing the clipboard; Öppna e-postutkast explicitly opens email software. The visitor sends it themselves, and the company confirms the time. Every edit clears draft feedback; opening errors preserve input, duplicate submissions are blocked and retry/manual copying remain explicit. Closing and reopening retains input and prepared text in page memory. Escape and close controls restore focus to the desktop action or mobile menu toggle. See the [meeting variant](../../project-inquiry.md#meeting-request-variant-fk339) for the delivery boundary.
 
 - Customer types are Privatperson, Företag, and BRF eller fastighetsägare.
 - Services include the five offered areas and Annat.

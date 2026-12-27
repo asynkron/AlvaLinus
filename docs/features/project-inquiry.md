@@ -53,10 +53,15 @@ the first one. The dialog initially focuses Namn, uses native modal keyboard
 containment and Escape cancellation, and restores focus to the desktop action
 or mobile menu toggle on close. Form values remain in page memory on close.
 
+Förbered mötesförfrågan att kopiera validates the same six fields and exposes
+the complete addressed read-only draft for manual copying into webmail without
+opening email software or requesting clipboard access (fk359).
 Öppna e-postutkast prepares all six values for `linus.svardd@outlook.com` and
 attempts to open the visitor's email software. The visitor must review and send
 the email themselves. Further form submissions are suppressed until an edit;
-an explicit retry and complete read-only addressed text remain available.
+both preparation actions stay disabled until an edit. The prepared section
+offers explicit email opening, or retry after an opening attempt, alongside
+the complete read-only addressed text. Repeated preparation never launches email.
 Opening errors preserve input. Every edit, including optional phone, discards
 prepared feedback and recovery text. Existing external drafts cannot be retracted.
 
@@ -69,7 +74,8 @@ in ADR 0006. No service or persistent personal-data storage is introduced.
 
 [MeetingDialog.test.tsx](../../src/components/MeetingDialog.test.tsx) covers
 validation, independently expected draft content, optional phone, opening
-failure, retry, repeated submission, every field edit and both menu entry
+failure, retry, copy-only preparation, repeated submission, every field edit
+including edit-and-restore, close/reopen retention and both menu entry
 points with focus restoration/native cancel events. Its dialog API fixture
 models open/close only: it does not prove browser top-layer focus containment,
 responsive layout, mail-client execution or delivery. Native quality owns
