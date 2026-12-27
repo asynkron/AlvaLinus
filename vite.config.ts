@@ -78,6 +78,8 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
+    // Bound simultaneous jsdom forks on shared workers instead of scaling to host CPU count.
+    maxWorkers: 2,
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
