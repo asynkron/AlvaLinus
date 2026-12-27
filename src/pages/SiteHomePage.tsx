@@ -295,10 +295,22 @@ function Header({ currentPath = "/", chrome, meeting, recipient }: {
 function CalcMenu({ variant, activePath }: { readonly variant: "desktop" | "mobile"; readonly activePath: string }) {
   const groupActive = CALC_MENU_PATHS.has(activePath);
   const desktop = variant === "desktop";
+  const summaryRef = useRef<HTMLElement>(null);
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDetailsElement>) {
+    if (event.key !== "Escape" || !event.currentTarget.open) return;
+
+    event.preventDefault();
+    // Dismiss this disclosure before allowing Escape to close the mobile nav.
+    event.stopPropagation();
+    event.currentTarget.open = false;
+    summaryRef.current?.focus();
+  }
 
   return (
-    <details className="group relative">
+    <details className="group relative" onKeyDown={handleKeyDown}>
       <summary
+        ref={summaryRef}
         className={`cursor-pointer list-none [&::-webkit-details-marker]:hidden ${
           desktop
             ? `inline-flex items-center gap-1 py-2 ${
