@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 
 import { siteContent } from "../data/siteContent";
 import type { ServiceArea, SiteContent } from "../types/site";
@@ -991,10 +991,14 @@ describe("SiteHomePage", () => {
     const omOssLink = within(nav).getByRole("link", { name: "Om oss" });
     expect(inquiryLink.compareDocumentPosition(omOssLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    rerender(<SiteHomePage currentPath="/inhyrning/" content={content} />);
+    await act(async () => {
+      rerender(<SiteHomePage currentPath="/inhyrning/" content={content} />);
+      // Join the real lazy module load instead of racing the query's wall-clock timeout.
+      await import("./InquiryPage");
+    });
 
     expect(
-      await screen.findByRole("heading", { name: "Söker ni en F-skattare?", level: 1 }),
+      screen.getByRole("heading", { name: "Söker ni en F-skattare?", level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByRole("form", { name: "Förfrågan om inhyrning" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: content.chrome.breadcrumb.ariaLabel })).toBeInTheDocument();
