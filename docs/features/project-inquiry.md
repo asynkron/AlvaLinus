@@ -1,6 +1,6 @@
 # F3: Prepare an initial project inquiry
 
-Reviewed: 2026-11-23. Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-27. Runtime: `ui`. Product role: `customer_outcome`.
 
 The current outcome is preparing an addressed inquiry with useful project
 details. The website cannot establish that an email was sent, delivered or read.
@@ -80,7 +80,9 @@ execution; these are source-reviewed mappings.
 Observable checks are locating the four controls and inspecting the configured
 recipient/subject handoff, and explaining the external send step and fallback
 before submitting. An actual send must be confirmed outside the site.
-No funnel measurement, delivery tracking or response-time metric is installed.
+The application authors no inquiry-conversion event, delivery tracking or
+response-time metric. The shared GTM loader's published container behavior is
+unverified; see [F4](navigation-and-recovery.md#shared-external-tag-integration).
 F4 supplies navigation. A service-page inquiry action opens `/kontakt/` with
 that service preselected in the existing Tjänst select when the typed service
 record's title matches a configured option. The visitor can still choose
@@ -148,14 +150,6 @@ includes.
 
 ## Roadmap
 
-- Fix (delivered 2026-11-23): complete selectable project drafts on both shared
-  entry points, with native validity and unconditional invalidation on edits.
-- Fix (delivered 2026-10-28): service-page inquiry actions carry the typed
-  service id into `/kontakt/` and the form preselects the matching option;
-  manual selection and the static boundary are preserved.
-- Fix (delivered 2026-11-12): the `fk195` repair keeps every contact form
-  control at the 16px base size on home and `/kontakt/`, so iOS Safari no
-  longer zooms a focused field.
 - Expand: assess reliable submission, reply details, spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.

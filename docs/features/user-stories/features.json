@@ -191,7 +191,7 @@
             "Follow Kontakta oss to /kontakt/?tjanst=stensattning with Stensättning preselected and still changeable."
           ],
           "variants": [
-            "The suitability aside and process are shared across service pages.",
+            "The suitability aside uses this service's distinct guidance from the typed registry within a shared layout; the four process steps are shared across service pages.",
             "The page hero hides a failed photo, keeping its text on the dark background."
           ],
           "expected_outcome": "The visitor can describe how Stensättning relates to the project and reach inquiry preparation.",
@@ -221,7 +221,7 @@
             "Follow Kontakta oss to /kontakt/?tjanst=markarbete with Markarbete preselected and still changeable."
           ],
           "variants": [
-            "The suitability aside and process are shared across service pages.",
+            "The suitability aside uses this service's distinct guidance from the typed registry within a shared layout; the four process steps are shared across service pages.",
             "The page hero hides a failed photo, keeping its text on the dark background."
           ],
           "expected_outcome": "The visitor can describe how Markarbete relates to the project and reach inquiry preparation.",
@@ -266,7 +266,7 @@
             "Follow Kontakta oss to /kontakt/?tjanst=gravjobb with Grävjobb preselected and still changeable."
           ],
           "variants": [
-            "The suitability aside and process are shared across service pages.",
+            "The suitability aside uses this service's distinct guidance from the typed registry within a shared layout; the four process steps are shared across service pages.",
             "The page hero hides a failed photo, keeping its text on the dark background."
           ],
           "expected_outcome": "The visitor can describe how Grävjobb relates to the project and reach inquiry preparation.",
@@ -342,7 +342,7 @@
             "Follow Kontakta oss to /kontakt/?tjanst=tradgard with Trädgårdsplanering preselected and still changeable."
           ],
           "variants": [
-            "The suitability aside and process are shared across service pages.",
+            "The suitability aside uses this service's distinct guidance from the typed registry within a shared layout; the four process steps are shared across service pages.",
             "The page hero hides a failed photo, keeping its text on the dark background."
           ],
           "expected_outcome": "The visitor can describe how Trädgårdsplanering relates to the project and reach inquiry preparation.",
@@ -778,13 +778,16 @@
           "Mobile menu closed/open",
           "Keyboard bypass to the page body"
         ],
-        "current_limitations": "Header, mobile-menu and footer navigation cover all twelve typed routes, including both calculators; the six inventory shortcuts remain a display subset. Desktop dropdown DOM declarations cover focusability, links and uncancelled Tab events, not browser tab movement or the focus-only CSS reveal. Hosting may reject unknown paths before React can display not-found.",
+        "current_limitations": "Desktop navigation starts at lg/1024px; narrower widths use the mobile menu. Header, mobile-menu and footer navigation cover all twelve typed routes; chrome.calcMenu separately declares the two calculator destinations, including #uppfart. Six inventory shortcuts remain a subset. DOM declarations do not establish rendered target sizes, browser tab movement or dropdown CSS reveal. Static-host recovery and published GTM container settings/data receipt remain unverified.",
         "failure_behavior": "Unknown in-app paths show declared-route shortcuts. The empty-services state retains the header but has no footer.",
         "recovery": "Use header links or the empty-services contact action; correcting missing bundled services requires source correction and static redeployment, not retrying a request. Unknown ready routes provide all registered shortcuts. Static-host handling remains unverified.",
         "runtime_owners": [
           "src/pages/SiteHomePage.tsx",
           "src/data/siteContent.ts",
-          "src/components/StaticState.tsx"
+          "src/components/StaticState.tsx",
+          "index.html",
+          "scripts/route-artifacts.mjs",
+          "vite.config.ts"
         ],
         "background_component_relations": [],
         "product_role": "surface",
@@ -811,7 +814,8 @@
             "src/pages/SiteHomePage.tsx",
             "vite.config.ts",
             "scripts/route-artifacts.mjs",
-            "scripts/assert-static-routes.mjs"
+            "scripts/assert-static-routes.mjs",
+            "index.html"
           ],
           "test_references": [
             {
@@ -981,6 +985,20 @@
               "name": "offers the company phone contact with native keyboard access on %s",
               "evidence_type": "direct",
               "supports": "Home, contact and both calculator footers expose the literal telephone number/href and keyboard focus; home/contact also expose the telephone in their contact section, while retaining the email."
+            },
+            {
+              "framework": "vitest",
+              "path": "scripts/route-artifacts.test.mjs",
+              "name": "queues the start event before requesting the loader with an %s dataLayer",
+              "evidence_type": "technical",
+              "supports": "Runs the actual inline GTM bootstrap with intercepted loader insertion, checking start-event ordering and retention of an existing queue. No Google request, published container configuration or data receipt is exercised."
+            },
+            {
+              "framework": "vitest",
+              "path": "scripts/route-artifacts.test.mjs",
+              "name": "rejects missing, duplicate, wrong-container and parallel tracking in the %s document",
+              "evidence_type": "technical",
+              "supports": "Uses in-memory root, subpage and 404 document fixtures to reject divergent GTM installation or a parallel loader. Does not establish deployed documents or external tracking."
             }
           ],
           "entry_point_refs": [],
@@ -1001,7 +1019,9 @@
             "inventory.primaryRoutes has six shortcuts; it is not the full twelve-route registry.",
             "Subpage heroes and the home hero use decorative images requested at high fetch priority (photographs except the staffing, about and contact SVG heroes) while service-card images stay lazy; a failing home hero photo hides its image without a retry loop while the hero content remains. Service-card images have route alt text.",
             "Every emitted document head (home, every stamped subpage artifact and dist/404.html) carries one woff2 font preload link per emitted font asset, injected at build time from that build's bundle via vite.config.ts and scripts/route-artifacts.mjs so font fetch starts at HTML parse time; the injection is a deterministic no-op when a build emits no woff2 assets, and the static route assertion requires exactly those tags byte-for-byte on every emitted document.",
-            "At md+ widths the desktop nav links, the Tjänster trigger and the desktop Kalkyler summary carry py-2 vertical tap-target padding that reaches at least 32px of computed tap height (roughly 36px) inside the unchanged min-h-16 sticky header row, while the mobile menu targets stay unchanged.",
+            "Desktop navigation starts at lg (1024px); narrower widths use the mobile menu. Desktop nav links, the Tjänster trigger, Kalkyler summary and Boka möte button carry py-2 padding inside a min-h-16 row. Source classes and in-memory tests do not establish rendered tap height.",
+            "Kalkyler destinations are separately declared in chrome.calcMenu: Dränering opens /draneringsberakning/, and Uppfart opens /offertberakning/#uppfart. Boka möte opens F3's meeting-request dialog without adding a route.",
+            "Every static document includes the same GTM-KB8XRDDL bootstrap from index.html. It preserves the dataLayer, queues the GTM start event and inserts the asynchronous loader; published tags, consent settings, Ads configuration and actual receipt remain unverified.",
             "The footer's page and service links and the contact email link are inline-flex tap targets carrying py-2 vertical padding that reaches at least 36px of computed tap height inside the unchanged footer identity, grid and list layout.",
             "Home and /kontakt/ contact sections and the shared footer show 070-214 67 83 as tel:+46702146783 alongside linus.svardd@outlook.com; native links support keyboard focus."
           ],
@@ -1309,31 +1329,10 @@
             },
             {
               "framework": "vitest",
-              "path": "src/pages/InquiryPage.test.tsx",
-              "name": "carries a stated momsstatus into the mail draft beside the offered rate",
-              "evidence_type": "direct",
-              "supports": "Selects the declared exklusive moms option and checks the decoded rate line received by the injected draft opener. Does not exercise a real email program or verify the stated VAT basis."
-            },
-            {
-              "framework": "vitest",
-              "path": "src/pages/InquiryPage.test.tsx",
-              "name": "keeps the mail draft byte-identical to the declared body when momsstatus is omitted",
-              "evidence_type": "direct",
-              "supports": "Checks default versus explicit empty helper input and the form's decoded draft against the declared body, without a momsstatus dash suffix. Uses an injected opener; it does not establish email delivery."
-            },
-            {
-              "framework": "vitest",
               "path": "src/styles.primary-contrast.test.ts",
               "name": "keeps white primary-foreground labels readable on primary buttons at WCAG AA",
               "evidence_type": "technical",
-              "supports": "Token-level stylesheet check pins the white --primary-foreground label against the --primary button surface at 4.5:1, the pairing this story's Skicka förfrågan submit button renders through the shared primary button variant. It reads the root tokens only; the quote pages' send button override is pinned separately by the page-accent check below."
-            },
-            {
-              "framework": "vitest",
-              "path": "src/styles.page-accent-contrast.test.ts",
-              "name": "keeps the quote send CTA white label readable on its primary token surface at WCAG AA",
-              "evidence_type": "technical",
-              "supports": "Page-level stylesheet check resolves the quote send button's token-based background and label declarations against the root tokens and pins the white-on-primary pairing at 4.5:1, covering the page override that the shared primary button variant alone did not."
+              "supports": "Token-level stylesheet check pins the white --primary-foreground label against the --primary button surface at 4.5:1, the pairing this story's Skicka förfrågan submit button renders through the shared primary button variant. It reads the root tokens only; calculator-specific styling is mapped under F6."
             },
             {
               "framework": "vitest",

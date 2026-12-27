@@ -2,7 +2,7 @@
 
 Feature: [F4 — Home, navigation and route recovery](../../navigation-and-recovery.md)  
 Status: current  
-Reviewed: 2026-11-18
+Reviewed: 2026-12-27
 
 As a site visitor, I want to use route navigation so I can reach service selection, company information or inquiry preparation.
 
@@ -26,7 +26,9 @@ As a site visitor, I want to use route navigation so I can reach service selecti
 - inventory.primaryRoutes has six shortcuts; it is not the full twelve-route registry.
 - Subpage heroes and the home hero use decorative images requested at high fetch priority (photographs except the staffing, about and contact SVG heroes) while service-card images stay lazy; a failing home hero photo hides its image without a retry loop while the hero content remains. Service-card images have route alt text.
 - Every emitted document head (home, every stamped subpage artifact and `dist/404.html`) carries one woff2 font preload link per emitted font asset, injected at build time from that build's bundle via `vite.config.ts` and `scripts/route-artifacts.mjs` so font fetch starts at HTML parse time; the injection is a deterministic no-op when a build emits no woff2 assets, and the static route assertion requires exactly those tags byte-for-byte on every emitted document.
-- At md+ widths the desktop nav links, the Tjänster trigger and the desktop Kalkyler summary carry `py-2` vertical tap-target padding that reaches at least 32px of computed tap height (roughly 36px) inside the unchanged `min-h-16` sticky header row, while the mobile menu targets stay unchanged.
+- Desktop navigation starts at `lg` (1024px); narrower widths use the mobile menu. Desktop nav links, the Tjänster trigger, Kalkyler summary and Boka möte button carry `py-2` padding inside a `min-h-16` row. Source classes and in-memory tests do not establish rendered tap height.
+- Kalkyler destinations are separately declared in `chrome.calcMenu`: Dränering opens `/draneringsberakning/`, and Uppfart opens `/offertberakning/#uppfart`. Boka möte opens F3's meeting-request dialog without adding a route.
+- Every static document includes the same `GTM-KB8XRDDL` bootstrap from `index.html`. It preserves the dataLayer, queues the GTM start event and inserts the asynchronous loader; published tags, consent settings, Ads configuration and actual receipt remain unverified.
 - The footer's page and service links and the contact email link are inline-flex tap targets carrying `py-2` vertical padding that reaches at least 36px of computed tap height inside the unchanged footer identity, grid and list layout.
 
 ## Expected outcome
@@ -41,6 +43,8 @@ Use a known route or the home URL; repair/redeploy static route artifacts if mis
 
 ## Source and evidence
 
+- [index.html](../../../../index.html)
+- [ADR 0008 — single GTM installation](../../../adrs/0008-single-gtm-installation.md)
 - [src/data/siteContent.ts](../../../../src/data/siteContent.ts)
 - [src/pages/SiteHomePage.tsx](../../../../src/pages/SiteHomePage.tsx)
 - [src/styles.primary-contrast.test.ts](../../../../src/styles.primary-contrast.test.ts)
@@ -71,6 +75,9 @@ Use a known route or the home URL; repair/redeploy static route artifacts if mis
 - vitest, [scripts/route-artifacts.test.mjs](../../../../scripts/route-artifacts.test.mjs), declaration `keeps injected font preloads intact through the home-hero strip and commutes with it` (technical): Checks the font preload injection and the home-hero preload strip commute, so stripping the home image preload leaves every injected font preload intact and the `as="font"` emission stays distinct from the `as="image"` hero gates. Fixture-document evidence only.
 - vitest, [scripts/route-artifacts.test.mjs](../../../../scripts/route-artifacts.test.mjs), declaration `requires exactly the emitted font preloads on every emitted document when the build emitted font assets` (technical): Artifact-gate check that every emitted document fixture (root, subpages and `dist/404.html`) carries exactly the expected font preload tags byte-for-byte, with paired rejections for dropped, partial and diverging tags. In-memory emitted-document text; it does not prove a real dist deployment or browser fetch scheduling.
 - vitest, [scripts/route-artifacts.test.mjs](../../../../scripts/route-artifacts.test.mjs), declaration `requires zero font preloads on every emitted document when the build emitted no font assets` (technical): Checks the deterministic no-op direction: a build fixture without emitted font assets passes the artifact gate with zero font preload links on every document. In-memory fixture evidence; it does not prove how a real build inlines fonts.
+
+- vitest, [scripts/route-artifacts.test.mjs](../../../../scripts/route-artifacts.test.mjs), declaration `queues the start event before requesting the loader with an %s dataLayer` (technical): Runs the actual inline GTM bootstrap with intercepted loader insertion, checking start-event ordering and retention of an existing queue. No Google request, published container configuration or data receipt is exercised.
+- vitest, [scripts/route-artifacts.test.mjs](../../../../scripts/route-artifacts.test.mjs), declaration `rejects missing, duplicate, wrong-container and parallel tracking in the %s document` (technical): Uses in-memory root, subpage and 404 document fixtures to reject divergent GTM installation or a parallel loader. Does not establish deployed documents or external tracking.
 
 Backend entry-point references: none (frontend-only). Test mappings were reviewed as source declarations; this document is not an execution receipt.
 

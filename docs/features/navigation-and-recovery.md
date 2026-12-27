@@ -1,6 +1,6 @@
 # F4: Home, navigation and route recovery
 
-Reviewed: 2026-11-22. Runtime: `ui`. Product role: `surface`.
+Reviewed: 2026-12-27. Runtime: `ui`. Product role: `surface`.
 Supports **F1, F2, F3, F5 and F6**, all active customer-outcome features.
 
 Home and shared route handling make the service, company and inquiry outcomes
@@ -12,11 +12,12 @@ a separate customer result because it has tests.
 All twelve routes listed in the [index](README.md) and [shared inventory](features.json),
 including `/offertberakning/` and `/draneringsberakning/`, share Header. Desktop navigation
 links home, services (with five service links), the Kalkyler group with the two
-calculator links, about, the staffing inquiry and contact. At md+ widths every
-desktop target — the nav links, the Tjänster trigger and the desktop Kalkyler
-summary — carries `py-2` vertical padding that gives roughly 36px of tap height
-inside the unchanged `min-h-16` 64px sticky header row, while the mobile menu
-targets keep their own paddings. The desktop
+calculator links, about, the staffing inquiry and contact, plus the Boka möte
+action owned by [F3](project-inquiry.md). Desktop navigation starts at `lg`
+(1024px); narrower widths use the mobile menu. The desktop nav links, Tjänster
+trigger, Kalkyler summary and Boka möte button carry `py-2` vertical padding
+inside a `min-h-16` header row. These source classes do not establish rendered
+tap height. The desktop
 Tjänster trigger is a focusable link declared with `aria-haspopup`, and its
 dropdown panel keeps the five service links in registry order; keyboard focus on
 the trigger reveals that panel through the existing `group-focus-within`
@@ -38,8 +39,8 @@ tap height inside the unchanged footer grid and list layout.
 Desktop and mobile header navigation and the footer's page and service lists
 derive from the typed route registry: each page or service destination's
 Swedish label, href and link order is declared once in
-[typed content](../../src/data/siteContent.ts), and adding or renaming a route
-there updates every header and footer link without parallel markup edits. The
+[typed content](../../src/data/siteContent.ts), and adding or renaming a page or
+service route updates its header and footer links without parallel markup edits. The
 shared chrome labels around them are declared in the same registry's
 `content.chrome` block: the Hoppa till innehåll skip link, the Huvudnavigation
 and Mobilnavigation nav names, the Öppna meny and Stäng meny toggle labels, the
@@ -50,9 +51,12 @@ footer's Sidor, Tjänster and Kontakt headings with the Sidfotsnavigation nav
 name, and the Inget innehåll ännu empty state with its Kontakta oss action. A chrome copy edit is one
 registry declaration instead of a renderer markup edit; the renderer only maps
 registry entries to their landmarks.
-The registry order is the link order; the renderer only groups the five service
-detail routes under the Tjänster entry and the two quote routes under the
-Kalkyler disclosure, while the footer keeps the full page list.
+The route registry orders page and service links; the renderer groups the five
+service detail routes under Tjänster and excludes quote routes from the ordinary
+header page list. `chrome.calcMenu` separately declares the Kalkyler labels,
+order and destinations, including Uppfart's `#uppfart` subsection. A calculator
+route or destination change must reconcile both declarations. The footer keeps
+the full page list. Boka möte opens a dialog rather than navigating to a route.
 
 The decorative hero images on home and subpages are requested at high
 fetch priority without a lazy-loading attribute, so above-the-fold rendering is
@@ -192,9 +196,28 @@ hard-coded utility arithmetic. Those checks did not measure rendered targets.
 Existing route-registry and footer email DOM cases remain in SiteHomePage.test.tsx;
 actual rendered tap sizes remain unverified.
 
-No product background module, API, storage, telemetry or report belongs to this
-surface. Outcome measurement stays with F1–F3, F5 and F6; there is no standalone conversion
-claim for the route inventory.
+## Shared external tag integration
+
+[index.html](../../index.html) installs the `GTM-KB8XRDDL` Google Tag Manager
+bootstrap in the head. It preserves an existing `dataLayer`, queues `gtm.start`
+with `event: 'gtm.js'`, then inserts the asynchronous external loader. Static
+route emission preserves the same bootstrap in home, subpages and `404.html`.
+This shared integration supports the existing F1–F3, F5 and F6 surfaces through
+F4; it is not a new customer outcome, backend port or scheduled background job.
+
+[ADR 0008](../adrs/0008-single-gtm-installation.md) separates that installed code
+from published container configuration. The repository adds no separate
+`gtag.js` loader, React page-view event or conversion event. Ads destination
+`AW-18598872567`, container tags/triggers/consent settings, production loading
+and Google's receipt remain unverified. Do not infer measured conversions,
+personal-data handling or compliance from the bootstrap.
+
+F4-US1 maps the existing `GTM document bootstrap` and static-artifact rejection
+declarations in [route-artifacts.test.mjs](../../scripts/route-artifacts.test.mjs)
+as technical evidence. They intercept loader insertion and use in-memory HTML
+fixtures; they do not contact Google. There is no product backend, persistent
+storage or report here. Outcome signals remain proposed checks under F1–F3, F5
+and F6, with no standalone conversion claim for the route inventory.
 
 ## What Works Less Well
 
@@ -203,7 +226,9 @@ services index. Visitors can still reach contact through Kontakta oss or the
 header, but navigation cannot restore the missing offerings; maintainers must
 correct and redeploy the static content. Production-host recovery for unknown
 paths remains unverified, so the in-app shortcuts cannot establish recovery
-before React mounts.
+before React mounts. The installed GTM loader alone cannot tell maintainers
+whether the intended Ads destination receives data; that requires the separate
+container and published-site review in ADR 0008.
 
 ## Company telephone contact (fk274, 2026-11-19)
 
@@ -224,4 +249,6 @@ Existing source layout checks and compiled tap-height coverage remain.
 
 ## Roadmap
 
+- Fix: review the published GTM container, destination and consent settings using
+  ADR 0008 before claiming measurement; record the observed configuration and receipt.
 - Expand: document the actual production-host unknown-path behavior when known.

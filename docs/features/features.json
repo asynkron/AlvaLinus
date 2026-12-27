@@ -30,7 +30,7 @@
           "description": "Static content and route contracts."
         }
       ],
-      "reviewed_against_source": "2026-11-14",
+      "reviewed_against_source": "2026-12-27",
       "slice_refs": [],
       "entry_point_refs": []
     },
@@ -63,7 +63,7 @@
           "description": "Static content and route contracts."
         }
       ],
-      "reviewed_against_source": "2026-11-10",
+      "reviewed_against_source": "2026-12-27",
       "slice_refs": [],
       "entry_point_refs": []
     },
@@ -108,7 +108,7 @@
           "description": "Native modal meeting request, field validation, duplicate handoff protection and selectable addressed recovery."
         }
       ],
-      "reviewed_against_source": "2026-12-25",
+      "reviewed_against_source": "2026-12-27",
       "slice_refs": [],
       "entry_point_refs": []
     },
@@ -138,7 +138,7 @@
           "description": "Static content and route contracts, including the inquiry route kind, SiteInquiry.rateBasis select copy and SiteInquiryMail.rateBasisTemplate."
         }
       ],
-      "reviewed_against_source": "2026-11-22",
+      "reviewed_against_source": "2026-12-27",
       "slice_refs": [],
       "entry_point_refs": []
     },
@@ -185,13 +185,13 @@
           "description": "Quote route kind, the shared and per-calculator quote copy contracts and the calculator band contract."
         }
       ],
-      "reviewed_against_source": "2026-11-25",
+      "reviewed_against_source": "2026-12-27",
       "slice_refs": [],
       "entry_point_refs": []
     },
     {
       "name": "Home, navigation and route recovery",
-      "description": "Shared home orientation, header, footer, breadcrumbs and static route states help visitors reach the customer outcomes.",
+      "description": "Shared home orientation, lg/1024px desktop navigation, mobile menu, registry-declared Kalkyler destinations, footer, breadcrumbs and static recovery help visitors reach the existing customer outcomes. Boka möte opens F3's dialog. Shared GTM bootstrap installation is source-backed; external container configuration and measurement remain unverified.",
       "document": "docs/features/navigation-and-recovery.md",
       "route_scope": "/offertberakning/, /draneringsberakning/, /, /tjanster/, /om-oss/, /inhyrning/, /stensattning/, /markarbete/, /gravjobb/, /dranering/, /tradgardsplanering/, /kontakt/",
       "routes": [
@@ -211,7 +211,7 @@
       "code_paths": [
         {
           "path": "src/data/siteContent.ts",
-          "description": "Typed route registry, service records and Swedish product content."
+          "description": "Typed page/service routes, separate chrome.calcMenu calculator destinations, shared chrome copy and home shortcuts."
         },
         {
           "path": "src/pages/SiteHomePage.tsx",
@@ -227,10 +227,14 @@
         },
         {
           "path": "scripts/route-artifacts.mjs",
-          "description": "Shared document-emission helpers: route metadata stamping, per-route hero preload links and per-document woff2 font preload links."
+          "description": "Static document metadata, hero/font preloads and preservation/validation of the shared single GTM bootstrap."
+        },
+        {
+          "path": "index.html",
+          "description": "Shared GTM-KB8XRDDL head bootstrap, preserving dataLayer and queuing the start event before asynchronous loader insertion; published container behavior is external and unverified."
         }
       ],
-      "reviewed_against_source": "2026-11-22",
+      "reviewed_against_source": "2026-12-27",
       "slice_refs": [],
       "entry_point_refs": []
     }

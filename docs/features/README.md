@@ -1,139 +1,32 @@
 # Feature catalog
 
-fk339 adds the shared Boka möte dialog under F3's initial-inquiry outcome,
-available through desktop/mobile navigation on every existing route. It prepares
-an email with preferred date/time and selectable recovery text; visitors send it
-themselves, and the company confirms the time. No sending or receipt is observed.
-The dialog declarations in [MeetingDialog.test.tsx](../../src/components/MeetingDialog.test.tsx)
-are mapped under F3-US1. Native quality owns execution.
+Reviewed against source on 2026-12-27. The twelve-route inventory and six
+published features remain current. F4 describes desktop navigation at `lg`
+(1024px), the separately declared Kalkyler destinations and the Boka möte
+action supporting F3. Header padding is a source observation, not rendered
+target-size evidence; the removed header guards are not restored.
 
-The header source-string guards and hard-coded Tailwind arithmetic were removed
-in fk339: they pinned implementation spelling without exercising rendered target
-sizes. Existing route/menu interaction coverage remains; new dialog tests cover
-both entry actions, native cancel events and responsive focus restoration. These
-in-memory tests do not establish browser modality or actual rendered tap sizes.
+This review also reconciles the shared Google Tag Manager installation from
+[ADR 0008](../adrs/0008-single-gtm-installation.md). F4 retains that integration
+as supporting infrastructure for the existing outcomes, with published container
+configuration and actual data receipt explicitly unknown. No new customer
+feature, backend port or background job is implied.
 
-F6 sharing feedback and disclosure reconciled on 2026-11-25 against the current
-source. The newer base already contains all three clipboard outcome mappings;
-this review retains them, aligns F6-US4's structured disclosure flow with its
-Markdown, and names `QuoteResultAside` and its internal `QuoteShareControls`
-beside the registry-owned Swedish status copy. The inventory now describes
-copy confirmation and manual-copy recovery explicitly. This source review does
-not establish real clipboard, screen-reader, print or email execution.
-Other feature review dates and all published identities remain unchanged.
+Service stories distinguish their shared layout/process from service-specific
+suitability text. F5-US2 drops two absent standalone VAT-basis declarations
+and a calculator-only stylesheet reference; its existing page-level draft-edit
+case covers stated and omitted basis after resubmission. All retained test
+reference names were checked against current source text; this does not prove
+every assertion's scope or execute any test. Existing route/menu, Kalkyler,
+meeting-dialog and calculator coverage remains. No product behavior changes.
 
-F4 static recovery and F5 selectable draft recovery reviewed
-on 2026-11-22; other records retain their own review dates.
-
-The twelve-route registry and F4 calculator inventory already agree on the
-current base. F4 recovery now distinguishes missing bundled content from a
-retryable request. F5 capability metadata includes the shipped selectable draft
-for manual copying into webmail, matching its story and page implementation.
-F6's existing pre-share note disclosure and current test mappings are retained.
-No route, feature/story identity or runtime boundary changes in this review.
-
-F6 selectable-email recovery reviewed on 2026-11-23: both calculators explicitly
-prepare the complete addressed draft for manual webmail copying. Input changes
-discard it, invalid input disables it and above-100 scope remains price-free.
-F6-US5 and its structured metadata map the in-memory declarations; published IDs,
-twelve routes and the separate sharing lifecycle remain unchanged. This is source
-review, not a runtime or delivery receipt.
-
-The current review retains the twelve-route F4 coverage and the existing F6
-clipboard confirmation/fallback mappings already reconciled on the newer base.
-F6-US4 now carries the selected VAT label and the shareable individual-contact
-state through its primary flow and failure/recovery prose. F5-US2 maps the
-shipped form-edit invalidation of draft feedback to the existing page tests.
-These are source-reviewed mappings, not email, clipboard or test execution receipts.
-
-The catalog introduced in `f7b481f` already covers the current route inventory.
-The maintained catalog retains its published identities, including F4-US3 for
-the shipped keyboard bypass. This review also reconciles the distinct Swedish
-service-card link names shipped in `8c9af38` with F1-US1 evidence on home and the
-services index. F5 was added on 2026-11-04 for the company staffing inquiry
-route without changing any retained identity. F6 was added on 2026-11-06 for
-the two interactive quote calculators, which previously appeared only as
-navigation targets under F4-US1. After the 2026-11-06 13:43 review, `fk140`
-(calculator pages) and `fk144` (home chrome) moved Swedish page text into the
-typed registry without changing any route, section, job or published identity.
-`fk135` then consolidated the quote pages' shared structure into the
-[QuotePageShared](../../src/components/QuotePageShared.tsx) shell, and the
-2026-11-08 `fk162` reconciliation named that shell and the registry-owned quote
-copy in the F6 records. `fk164` re-pointed the about and contact heroes to
-in-tree SVGs; this 2026-11-10 review re-verified the F2/F4/F6 records against
-that base and corrected the remaining hero wording. The 2026-11-10 `fk176`
-reconciliation then re-stamped the F5 staffing-inquiry records from a fresh
-source read, naming the registry-declared Swedish inquiry copy in
-`content.inquiry` (`fk154`) beside the inquiry page's remaining runtime
-ownership. The 2026-11-11 reconciliation then mapped the three source-pinned
-styles accessibility tests — the field-border contrast test introduced by
-PR #125's WCAG AA form-field repair, the primary-contrast token test and the
-reduced-motion test — and the quote helper declarations in `quote.test.ts`
-into the touched story records, and re-stamped the F1, F4, F5 and F6 records
-from that fresh source read. `fk185` (PR #130) then gave the drainage-calculation
-hero the same registry-owned responsive WebP variant family as the other photo
-heroes, and `fk189` mapped its new page-accent stylesheet declaration into the
-F6-US5 and F5-US2 story records; this 2026-11-12 reconciliation folded that
-drainage hero into the F4 variant prose, named both quote routes' declared
-`heroPhotoSrcSet`/`heroPhotoSizes` in the F6 record, and re-stamped the F4 and
-F6 records from a fresh source read, with `fk188`'s per-route og:image artifact
-emission leaving the route table unchanged. `fk195` then kept the contact form
-controls at the 16px base size on home and `/kontakt/` by removing `sm:text-sm`
-from `CONTACT_FIELD_BASE_CLASS`, and `fk199` pinned the quote pages' select and
-textarea at the same 16px iOS focus-zoom floor, while `fk198` pinned the service
-cards' Läs mer hover to the AA-enforced `primary-hover` token. This
-2026-11-13 reconciliation maps the three new declarations into the F3, F6 and
-F1 story records and re-stamps the F1, F3 and F6 records from a fresh source
-read, with the route table unchanged. `fk205` (PR #140, `eb2711d`) then added
-the read-more hover-contrast test, `fk207` (PR #141, `c1051ec`) refreshed
-[docs/roadmap.md](../roadmap.md) to the 2026-11-13 `eb2711d` baseline without
-changing the feature catalog, and `fk208` (PR #142, `2dddae4`) tokenized the
-quote and inquiry focus-visible outlines and the quote text-selection accents
-while keeping the existing send-CTA declaration byte-identical. This
-2026-11-14 reconciliation maps those five new declarations into the F1, F5 and
-F6 story records and re-stamps the F1, F5 and F6 records from a fresh source
-read, with the route table unchanged. `fk215` (PR #145, `c3f9ede`) then moved
-keyboard focus to the revealed view's heading on `/offertberakning/` hash
-switches. This 2026-11-15 reconciliation maps its new direct declaration into
-the F6-US1 records and re-stamps the F6 records from a fresh source read, with
-the route table unchanged. `fk232` (PR #153, `326125a`) then moved the
-calculators' prices and tier amounts into the typed registry,
-`fk233` (PR #154, `6fd8aa7`) added the measurements-bearing share links,
-`eb4dd27` (PR #155, the fk238 tap-target change) enlarged the desktop header
-nav targets, and `fk237` (PR #156, `c0e17d2`) documented the build-time woff2
-font-preload emission under F4. The interim `fk242` reconciliation (PR #159)
-already folded the registry-owned pricing claims, the renamed quote-helper
-declaration names and the tap-target mappings into the records; this
-2026-11-17 review completes the reconciliation from a fresh source read: it
-names `fk232` in the F6 evidence narrative, refreshes the F6 description and
-code-path notes for the share links and the injected pricing, maps the
-share-URL creation, restore-on-load and invalid-shared-input declarations plus
-the quote-share helper declarations into the F6-US2, F6-US3 and F6-US4 records,
-adds the share control to the quote route rows, adds
-[quote-share.test.ts](../../src/lib/quote-share.test.ts)
-to the test-reference list, and re-stamps the F4 and F6 records. `fk253`
-(PR #162, `de05fa5`) then carried the optional quote note through the share
-links, updating the F6 feature document in the same commit, while `fk251`
-(PR #163) refreshed [docs/roadmap.md](../roadmap.md) and `fk252` (PR #164)
-recompressed the three largest hero WebPs in place without catalog impact, and
-`fk257` (PR #165, `0a5964d`) enlarged the footer nav and email tap targets.
-This 2026-11-18 review completes the reconciliation from a fresh source read:
-it folds the note-carrying share prose into the F6 records with the eight new
-note declarations mapped into the F6-US2 and F6-US4 records, historically mapped
-footer guards and re-stamped F4/F6. The footer guards
-were removed in fk356: source-string pins and hard-coded utility arithmetic
-did not measure rendered targets. Existing navigation DOM coverage remains;
-actual rendered tap sizes are unverified.
-
-The 2026-11-19 F5 review reconciles the shipped optional momsstatus selection
-and its stated/omitted draft variants across the retained capability and
-F5-US1/US2 records. It maps the three existing selector/draft declarations in
-InquiryPage.test.tsx as source-reviewed evidence, without claiming email-client
-execution or delivery. The six-feature inventory and published identities remain.
+The footer guards were removed in fk356: source-string pins and hard-coded
+utility arithmetic did not measure rendered targets. Existing navigation DOM
+coverage remains; actual rendered tap sizes are unverified.
 
 This catalog maps the static Swedish Svärd Entreprenad site to visitor outcomes.
-It is product-development input, not a claim that construction work, email delivery
-or analytics runs inside the site.
+It is product-development input, not a claim of completed construction work,
+email delivery or measured conversions.
 
 | Stable ID | Maintained feature | Runtime | Product role | Supports |
 | --- | --- | --- | --- | --- |
@@ -150,8 +43,12 @@ The route registry has **twelve** active routes. `inventory.pageCount = 58` is a
 historical inventory number, not a count of active pages. The
 `inventory.primaryRoutes` shortcuts are a subset; header (desktop and mobile)
 and footer navigation derive their page and service links from the same typed
-registry, so all five service pages and the staffing inquiry page are exposed
-there too. The renderer is the authority for visible sections.
+registry. Header quote links instead use `chrome.calcMenu`: Dränering targets
+`/draneringsberakning/`, and Uppfart targets `/offertberakning/#uppfart`.
+Desktop navigation uses `lg` (1024px); narrower widths use the mobile menu.
+All five service pages and the staffing inquiry page remain reachable. Boka möte
+opens F3's shared dialog on every route rather than adding a route. The renderer
+is the authority for visible sections.
 
 | Route/view | Outcome documentation and stories | Relevant sections |
 | --- | --- | --- |
@@ -210,8 +107,9 @@ while the latest attempt is pending. These remain source-reviewed mappings.
   [static route emission](../../vite.config.ts),
   [static route assertion](../../scripts/assert-static-routes.mjs) and
   [visual asset assertion](../../scripts/assert-route-visual-assets.mjs).
-- [Static email decision](../adrs/0006-static-email-contact-handoff.md) and
-  [visual metadata decision](../adrs/0007-route-visual-inventory-contract.md).
+- [Static email decision](../adrs/0006-static-email-contact-handoff.md),
+  [visual metadata decision](../adrs/0007-route-visual-inventory-contract.md) and
+  [single GTM installation](../adrs/0008-single-gtm-installation.md).
 
 There is no product backend, database, authentication, worker, scheduler,
 persistent recurrence, stored inquiry, CRM integration, report or live metric.
@@ -225,12 +123,15 @@ All six capabilities are `ui`. Backend slices, ports, feature/story port
 references and background relations are explicitly empty. Frontend paths belong
 in `routes` and capability `entry_points`, not the backend-port registry.
 
-Outcome signals are proposed observable acceptance/usability checks. No
-telemetry collector or conversion measurement is installed or implied.
-Certification, guarantees and sustainability statements are authored claims;
-the site does not perform compliance verification. Names and project details
-go to external email only when the visitor completes that handoff; the site
-does not provide persistence, delivery assurance or a privacy/compliance verdict.
+Outcome signals are proposed observable acceptance/usability checks. The shared
+GTM loader is installed in every static document; F4 documents its source and
+the boundary between installation, published container settings and observed
+receipt. No feature-specific conversion event is authored in React, and this
+review establishes neither working measurement nor the external container's
+personal-data handling. Certification, guarantees and sustainability statements
+are authored claims; the site performs no compliance verification. Application
+forms prepare external email handoffs and keep drafts only in page memory;
+there is no delivery assurance or privacy/compliance verdict.
 
 ## Maintenance and evidence contract
 
@@ -291,8 +192,9 @@ does not provide persistence, delivery assurance or a privacy/compliance verdict
   parameterized home/index check of all five service-card accessible names,
   destinations and visible Läs mer labels. This establishes only that link
   facet of the index. Dedicated Markarbete/Trädgårdsplanering rendering,
-  other index sections, desktop dropdown interaction and actual email sending
-  remain outside the mapped assertions.
+  other index sections, browser dropdown CSS/tab movement and actual email
+  sending remain outside the mapped assertions. Desktop dropdown and Kalkyler
+  DOM interactions have their own bounded F4-US1 mappings.
 - Required proof: `feature-manifest-integrity`, runner
   `native-feature-validation`, command `validate-features`, terminal `passes`.
   Use Faktorial's native validator for the three manifests; it does not prove

@@ -78,9 +78,9 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
-    environment: "jsdom",
-    // Keep fork startup bounded when native quality runs share a worker host.
+    // Bound concurrent worker startup on shared verification hosts.
     maxWorkers: 2,
+    environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: {
