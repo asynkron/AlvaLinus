@@ -2,7 +2,7 @@
 
 Feature: [F1 — Choose a suitable groundworks service](../../service-selection.md)  
 Status: current  
-Reviewed: 2026-10-28
+Reviewed: 2026-12-27
 
 As a project visitor, I want to read the Trädgårdsplanering service page so I can identify plot and garden planning that connects practical outdoor use with levels and planting.
 
@@ -19,7 +19,7 @@ As a project visitor, I want to read the Trädgårdsplanering service page so I 
 
 ## Variants
 
-- The suitability aside and process are shared across service pages.
+- The suitability aside uses this service's distinct guidance from the typed registry within a shared layout; the four process steps are shared across service pages.
 - The page hero hides a failed photo, keeping its text on the dark background.
 
 ## Expected outcome

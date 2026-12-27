@@ -1,11 +1,14 @@
 # F6: Calculate a preliminary quote
 
-Reviewed: 2026-11-25. Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-27. Runtime: `ui`. Product role: `customer_outcome`.
 
 Visitors choose a driveway or husdränering calculator and get a total-only
 preliminary estimate for positive finite measurements up to and including 100.
 Above 100 m² or 100 löpmeter, they contact the company for an individual
-quote instead. Nothing is sent, stored or priced bindingly by the website.
+quote instead. The application keeps no durable calculation record or binding
+price; visitors send prepared email themselves. The shared GTM loader and its
+unverified external configuration are documented under
+[F4](navigation-and-recovery.md#shared-external-tag-integration).
 
 ## Entry points and current behavior
 

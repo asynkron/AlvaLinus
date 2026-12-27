@@ -78,6 +78,8 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
+    // Bound concurrent worker startup on shared verification hosts.
+    maxWorkers: 2,
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
