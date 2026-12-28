@@ -1,6 +1,6 @@
 # F5: Prepare a company staffing inquiry
 
-Reviewed: 2026-12-27. Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-28 (draft and optional VAT-basis boundaries). Runtime: `ui`. Product role: `customer_outcome`.
 
 Companies that need hired help can prepare a staffing inquiry addressed to the
 company. The website cannot establish that an email was sent, delivered or
@@ -159,6 +159,9 @@ description, and the website never assumes or confirms a stated basis.
 
 ## Roadmap
 
-- Expand: assess reliable submission, reply details, spam handling and
+- Fix: make the consequence of leaving Momsstatus on Ej angivet explicit beside
+  the rate: the recipient must clarify the basis. Keep the choice optional and
+  self-reported; a stated basis is not tax-status verification.
+- Expand: assess a staffing-specific receipt and follow-up workflow, including spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.

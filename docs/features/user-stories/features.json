@@ -1029,7 +1029,7 @@
             "Desktop navigation starts at lg (1024px); narrower widths use the mobile menu. Desktop nav links, the Tjänster trigger, Kalkyler summary and Boka möte button carry py-2 padding inside a min-h-16 row. Source classes and in-memory tests do not establish rendered tap height.",
             "Kalkyler destinations are separately declared in chrome.calcMenu: Dränering opens /draneringsberakning/, and Uppfart opens /offertberakning/#uppfart. Boka möte opens F3's meeting-request dialog without adding a route.",
             "Every static document includes the same GTM-KB8XRDDL bootstrap from index.html. It preserves the dataLayer, queues the GTM start event and inserts the asynchronous loader; published tags, consent settings, Ads configuration and actual receipt remain unverified.",
-            "The footer's page and service links and the contact email link are inline-flex tap targets carrying py-2 vertical padding that reaches at least 36px of computed tap height inside the unchanged footer identity, grid and list layout.",
+            "The footer's page and service links and the contact email link are inline-flex tap targets carrying py-2 vertical padding inside the footer grid and list layout. Source classes and retained DOM declarations do not establish rendered target dimensions.",
             "Home and /kontakt/ contact sections and the shared footer show 070-214 67 83 as tel:+46702146783 alongside linus.svardd@outlook.com; native links support keyboard focus."
           ],
           "expected_outcome": "A declared static route can be selected for F1, F2, F3, F5 or F6.",

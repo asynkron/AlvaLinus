@@ -108,7 +108,7 @@
           "description": "Native modal meeting request, field validation, duplicate handoff protection and selectable addressed recovery."
         }
       ],
-      "reviewed_against_source": "2026-12-27",
+      "reviewed_against_source": "2026-12-28",
       "slice_refs": [],
       "entry_point_refs": []
     },
@@ -138,7 +138,7 @@
           "description": "Static content and route contracts, including the inquiry route kind, SiteInquiry.rateBasis select copy and SiteInquiryMail.rateBasisTemplate."
         }
       ],
-      "reviewed_against_source": "2026-12-27",
+      "reviewed_against_source": "2026-12-28",
       "slice_refs": [],
       "entry_point_refs": []
     },
@@ -234,7 +234,7 @@
           "description": "Shared GTM-KB8XRDDL head bootstrap, preserving dataLayer and queuing the start event before asynchronous loader insertion; published container behavior is external and unverified."
         }
       ],
-      "reviewed_against_source": "2026-12-27",
+      "reviewed_against_source": "2026-12-28",
       "slice_refs": [],
       "entry_point_refs": []
     }

@@ -1,6 +1,6 @@
 # F4: Home, navigation and route recovery
 
-Reviewed: 2026-12-27. Runtime: `ui`. Product role: `surface`.
+Reviewed: 2026-12-28 (footer source and evidence reconciliation). Runtime: `ui`. Product role: `surface`.
 Supports **F1, F2, F3, F5 and F6**, all active customer-outcome features.
 
 Home and shared route handling make the service, company and inquiry outcomes
@@ -33,8 +33,8 @@ Tab/Shift+Tab events are not cancelled; Escape elsewhere in the header leaves
 both menu and focus unchanged. Subpages have a Hem breadcrumb.
 Footer repeats page and service links and the contact email on ready routes,
 including not-found. The footer's page and service links and the contact email
-are inline-flex tap targets carrying `py-2` vertical padding of roughly 36px of
-tap height inside the unchanged footer grid and list layout.
+are inline-flex links carrying `py-2` vertical padding inside the footer grid
+and list layout. These classes do not establish rendered target dimensions.
 
 Desktop and mobile header navigation and the footer's page and service lists
 derive from the typed route registry: each page or service destination's
@@ -245,7 +245,9 @@ href/text, focusability and the retained email; it also checks the contact
 section on home and /kontakt/. It does not exercise a phone handler or render
 mobile/desktop layout. The footer stylesheet test no longer counts identical
 color substrings, which would incorrectly forbid adding another contact link.
-Existing source layout checks and compiled tap-height coverage remain.
+fk356 removed the footer source-string and utility-arithmetic guards. Retained
+navigation and contact DOM declarations check destinations, labels and native
+focusability; they do not establish rendered layout or tap height.
 
 ## Roadmap
 

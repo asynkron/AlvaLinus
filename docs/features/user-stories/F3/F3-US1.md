@@ -83,4 +83,4 @@ href/text, focusability and the retained email; it also checks the contact
 section on home and /kontakt/. It does not exercise a phone handler or render
 mobile/desktop layout. The footer stylesheet test no longer counts identical
 color substrings, which would incorrectly forbid adding another contact link.
-Existing source layout checks and compiled tap-height coverage remain.
+fk356 removed the footer source-string and utility-arithmetic guards. Retained navigation and contact DOM declarations check destinations, labels and native focusability; rendered layout and tap height remain unverified.

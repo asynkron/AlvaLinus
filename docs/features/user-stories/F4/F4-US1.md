@@ -29,7 +29,7 @@ As a site visitor, I want to use route navigation so I can reach service selecti
 - Desktop navigation starts at `lg` (1024px); narrower widths use the mobile menu. Desktop nav links, the Tjänster trigger, Kalkyler summary and Boka möte button carry `py-2` padding inside a `min-h-16` row. Source classes and in-memory tests do not establish rendered tap height.
 - Kalkyler destinations are separately declared in `chrome.calcMenu`: Dränering opens `/draneringsberakning/`, and Uppfart opens `/offertberakning/#uppfart`. Boka möte opens F3's meeting-request dialog without adding a route.
 - Every static document includes the same `GTM-KB8XRDDL` bootstrap from `index.html`. It preserves the dataLayer, queues the GTM start event and inserts the asynchronous loader; published tags, consent settings, Ads configuration and actual receipt remain unverified.
-- The footer's page and service links and the contact email link are inline-flex tap targets carrying `py-2` vertical padding that reaches at least 36px of computed tap height inside the unchanged footer identity, grid and list layout.
+- The footer's page and service links and the contact email link are inline-flex tap targets carrying `py-2` vertical padding inside the footer grid and list layout. Source classes and retained DOM declarations do not establish rendered target dimensions.
 
 ## Expected outcome
 
@@ -96,4 +96,4 @@ href/text, focusability and the retained email; it also checks the contact
 section on home and /kontakt/. It does not exercise a phone handler or render
 mobile/desktop layout. The footer stylesheet test no longer counts identical
 color substrings, which would incorrectly forbid adding another contact link.
-Existing source layout checks and compiled tap-height coverage remain.
+fk356 removed the footer source-string and utility-arithmetic guards. Retained navigation and contact DOM declarations check destinations, labels and native focusability; rendered layout and tap height remain unverified.
