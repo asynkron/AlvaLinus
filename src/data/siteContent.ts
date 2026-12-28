@@ -404,7 +404,7 @@ export const siteContent = {
         subjectLabel: "Ämne",
       },
       handoffNote:
-        "Din förfrågan öppnas i ditt eget e-postprogram för granskning och utskick. Webbplatsen kan inte bekräfta att meddelandet har levererats. Fungerar inte överlämningen når du oss direkt på",
+        "Här finns inga separata fält för e-post eller telefon. Skriv hur vi kan nå dig i Meddelande eller i mejlet du skickar. I Boka möte anger du E-post (obligatoriskt) och Telefon (valfritt). Din förfrågan öppnas i ditt eget e-postprogram för granskning och utskick. Webbplatsen kan inte bekräfta att meddelandet har levererats. Fungerar inte överlämningen når du oss direkt på",
       nameField: {
         label: "Namn",
         name: "name",
