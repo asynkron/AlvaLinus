@@ -373,7 +373,10 @@ describe("InquiryPage", () => {
     for (const option of text.rateBasis.options) {
       expect(screen.getByRole("option", { name: option })).toBeInTheDocument();
     }
-    expect(screen.getByText(rateHint())).toHaveAttribute("id", "inquiry-rate-hint");
+    const guidance = /Väljer ni Ej angivet behöver mottagaren klargöra om timpriset är inklusive eller exklusive moms\./;
+    expect(screen.getByText(guidance)).toBeVisible();
+    expect(select).toHaveAccessibleDescription(guidance);
+    expect(rate).toHaveAccessibleDescription(guidance);
   });
 
   it("rejects nonnumeric rate values at the validation boundary", () => {

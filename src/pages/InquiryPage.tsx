@@ -301,6 +301,7 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
               </label>
               <select
                 id="inquiry-rate-basis"
+                aria-describedby="inquiry-rate-hint"
                 value={rateBasis}
                 onChange={(event: ChangeEvent<HTMLSelectElement>) => {
                   setDraft(null);
