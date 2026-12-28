@@ -846,8 +846,7 @@ describe("SiteHomePage", () => {
     const form = screen.getByRole("form", { name: "Offertförfrågan via e-post" });
     const formScope = within(form);
     expect(formScope.getByLabelText("Namn")).toHaveAttribute("name", "name");
-    const note = formScope.getByText(/öppnas i ditt eget e-postprogram/);
-    expect(note).toHaveAttribute("id", "kontakt-handoff-note");
+    expect(form).toHaveAccessibleDescription(/öppnas i ditt eget e-postprogram/);
     expect(formScope.getByRole("link", { name: content.contact.form.recipientEmail })).toHaveAttribute(
       "href",
       `mailto:${content.contact.form.recipientEmail}?subject=${encodeURIComponent(content.contact.form.subject)}`,
@@ -1008,8 +1007,8 @@ describe("SiteHomePage", () => {
     expect(screen.getByRole("navigation", { name: content.chrome.breadcrumb.ariaLabel })).toBeInTheDocument();
   });
 
-  it("renders a static email handoff form and footer contact email", () => {
-    render(<SiteHomePage currentPath="/kontakt/" content={content} />);
+  it.each(["/", "/kontakt/"])("renders accessible reply guidance and a static email handoff on %s", (currentPath) => {
+    render(<SiteHomePage currentPath={currentPath} content={content} />);
 
     const form = screen.getByRole("form", { name: "Offertförfrågan via e-post" });
     const formScope = within(form);
@@ -1025,9 +1024,11 @@ describe("SiteHomePage", () => {
     expect(formScope.getByLabelText("Tjänst")).toHaveAttribute("name", "service");
     expect(formScope.getByLabelText("Meddelande")).toHaveAttribute("name", "message");
     expect(formScope.getByRole("button", { name: "Skicka offertförfrågan" })).toHaveAttribute("type", "submit");
-    expect(form).toHaveAttribute("aria-describedby", "kontakt-handoff-note");
     const note = formScope.getByText(/öppnas i ditt eget e-postprogram/);
-    expect(note).toHaveAttribute("id", "kontakt-handoff-note");
+    expect(note).toBeVisible();
+    expect(form).toHaveAccessibleDescription(/inga separata fält för e-post eller telefon/i);
+    expect(form).toHaveAccessibleDescription(/skriv hur vi kan nå dig i Meddelande eller i mejlet/i);
+    expect(form).toHaveAccessibleDescription(/Boka möte.*E-post \(obligatoriskt\).*Telefon \(valfritt\)/i);
     expect(note).toHaveTextContent("Webbplatsen kan inte bekräfta att meddelandet har levererats");
     const fallback = formScope.getByRole("link", { name: "linus.svardd@outlook.com" });
     expect(fallback).toHaveAttribute(
@@ -1036,6 +1037,8 @@ describe("SiteHomePage", () => {
     );
     const submit = formScope.getByRole("button", { name: "Skicka offertförfrågan" });
     expect(note.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const prepare = formScope.getByRole("button", { name: "Förbered utkast att kopiera" });
+    expect(note.compareDocumentPosition(prepare) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByText(/tack för din förfrågan|meddelandet har skickats/i)).not.toBeInTheDocument();
     expect(formScope.queryByRole("option", { name: "Pool" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: content.contact.form.recipientEmail })).toHaveLength(2);
