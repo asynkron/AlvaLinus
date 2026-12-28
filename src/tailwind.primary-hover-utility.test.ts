@@ -11,6 +11,8 @@ async function compileUtilities(classCandidates: string): Promise<string> {
   const result = await postcss([
     tailwindcss({
       ...tailwindConfig,
+      // This fixture owns text-color mapping, not unrelated Tailwind utilities.
+      corePlugins: ["textColor"],
       content: [{ raw: classCandidates, extension: "html" }],
     }),
   ]).process("@tailwind utilities;", { from: undefined });
