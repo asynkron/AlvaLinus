@@ -1,6 +1,6 @@
 # F3: Prepare an initial project inquiry
 
-Reviewed: 2026-12-27. Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-28 (contact and meeting handoff boundaries). Runtime: `ui`. Product role: `customer_outcome`.
 
 The current outcome is preparing an addressed inquiry with useful project
 details. The website cannot establish that an email was sent, delivered or read.
@@ -150,13 +150,18 @@ handoff; this catalog makes no privacy-law or compliance assurance claim.
 The native submit path depends on a configured compatible email handler; the
 selectable draft offers manual webmail recovery, but the visitor still needs
 external email software and must send the message themselves. The website
-cannot confirm delivery or receipt by design. No reply address is collected in the form;
-contactability depends on the external email message and what the visitor
-includes.
+cannot confirm delivery or receipt by design. The home/contact form collects no
+reply address; contactability depends on the external email message and what the
+visitor includes. The meeting dialog separately requires E-post and offers
+optional Telefon, but neither a prepared draft nor an opened email confirms a
+meeting time.
 
 ## Roadmap
 
-- Expand: assess reliable submission, reply details, spam handling and
+- Fix: clarify how home/contact visitors should include reply details in the
+  message or external email; distinguish this from the meeting dialog's required
+  E-post and optional Telefon. Keep preparation separate from sending or booking.
+- Expand: assess reliable submission, spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.
 

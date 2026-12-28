@@ -1,5 +1,14 @@
 # Feature catalog
 
+2026-12-28 bounded reconciliation: the typed route registry still declares the
+same twelve routes and five service records. Footer source/evidence prose and
+F4-US1's structured variant now agree that padding classes and retained DOM
+declarations do not measure rendered targets. F3 and F5 roadmaps now distinguish
+the contact form's missing reply fields, the meeting dialog's explicit contact
+fields, and the staffing form's optional self-reported VAT basis. Their inventory
+review dates cover these reviewed boundaries; other review dates remain intact.
+No published identity, support relation, backend port or runtime behavior changed.
+
 Reviewed against source on 2026-12-27. The twelve-route inventory and six
 published features remain current. F4 describes desktop navigation at `lg`
 (1024px), the separately declared Kalkyler destinations and the Boka möte
