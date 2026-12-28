@@ -10,12 +10,14 @@ assessments remain in Git at `6faff2d:docs/roadmap.md` and its historical
 pointers. Source delivery, effective closure, accepted quality and live
 operation remain separate evidence.
 
-Post-merge reconciliation: **2026-12-28 23:18 UTC**. The candidate now includes
-main through `915e6bdf6a0b779f39b0f6d5bdc62efd78f3ddd4`. Fresh owning reads
+Post-merge reconciliation: **2026-12-28 23:35 UTC**. The candidate now includes
+main through `6da20841168bcc052b7e35a4f88b788d4e6fd424`. Owning reads at 23:18 UTC
 confirm fk373 closed/done with merge `4f19f89` / #206, and fk374 closed/done
 with merge `915e6bd` / #207. Source includes the staffing VAT guidance and
-fk374's staffing validation-focus changes. fk372 remains open with native
-quality running; do not duplicate or treat it as delivered. The dated original
+fk374's staffing validation-focus changes. A fresh owning read at 23:35 UTC
+confirms fk372 closed/done with merge `6da2084` / #205, also included here.
+Both selected guidance improvements are now delivered; do not duplicate them.
+The dated original
 selection and two issue links below remain the planning record. The original
 candidate `eb90d47` passed native quality (452 tests); that receipt does not
 accept these subsequent merges or establish deployment.
@@ -134,12 +136,11 @@ or extending their scope; unresolved overlapping work blocks duplicate creation.
 
 ## What works less well and what to improve
 
-- The shared home/contact project inquiry collects no reply email or phone.
-  Its message prompt asks for project, place and timing, but does not explain
-  including reply details. Contactability depends on the external email and
-  what the visitor includes. The meeting dialog separately requires E-post and
-  offers optional Telefon. Clarify the project guidance without adding required
-  fields or implying sending/receipt; see the first priority below.
+- The shared home/contact project inquiry still collects no separate reply
+  email or phone. Merged fk372 now explains including reply details; retire the
+  guidance gap. Contactability still depends on the external email and what the
+  visitor includes. The meeting dialog separately requires E-post and offers
+  optional Telefon. Guidance does not establish sending or receipt.
 - Staffing Momsstatus is optional and self-reported. Leaving it at Ej angivet
   still omits the basis from the draft. Merged fk373 now explains beside the
   rate that the recipient must clarify it, with help associated with the
@@ -164,13 +165,16 @@ authored titles/bodies and labels `priority: medium`, `size:medium`:
 
 1. **Clarify reply details for the shared home/contact project inquiry —
    [fk372](https://app.faktorial.ai/projects/alvalinus/tasks/fk372).**
-   Add concise Swedish guidance before preparation/submission on both home
+   **Delivered after selection:** owning read at 23:35 UTC confirms closed/done,
+   merge `6da2084` / #205, now included in this candidate. Retire this guidance
+   gap without creating replacement scope. Original brief:
+   add concise Swedish guidance before preparation/submission on both home
    `/#kontakt` and `/kontakt/`, accessible at the shared form boundary. Explain
    how to include reply details in Meddelande or the external email, accurately
    distinguishing the meeting dialog's separate fields. Preserve existing
    controls, native validity, selected service and complete selectable drafts;
    do not add a required reply field or imply sending/receipt or booking.
-   This implements the remaining [F3 direction](features/project-inquiry.md#roadmap)
+   This implements the selected [F3 direction](features/project-inquiry.md)
    documented by fk369, rather than repeating delivered recovery or fk359.
 2. **Explain unspecified VAT basis beside the staffing rate —
    [fk373](https://app.faktorial.ai/projects/alvalinus/tasks/fk373).**
@@ -224,8 +228,8 @@ only; no new prose-shape tests or code-proof scripts are warranted.
    preliminary-price limits, VAT labels and current-action feedback. Extend
    manual recovery without implying delivery. Define inquiry outcomes and
    privacy/service requirements before introducing automatic submission,
-   persistence, CRM integration or additional measurement. Complete the owned
-   reply-detail guidance and preserve the delivered VAT explanation without
+   persistence, CRM integration or additional measurement. Preserve the delivered
+   reply-detail guidance and VAT explanation without
    expanding the runtime boundary.
 4. **Evidence-led cross-product learning.** Compare booking and Asynkron.JsEngine
    only when their source and operation are available. The autonomous factory
