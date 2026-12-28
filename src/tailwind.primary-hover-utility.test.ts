@@ -19,15 +19,17 @@ async function compileUtilities(classCandidates: string): Promise<string> {
 }
 
 describe("tailwind primary hover utility", () => {
-  it("generates the read-more hover utility from the AA-pinned --primary-hover token", async () => {
-    const css = await compileUtilities("hover:text-primary-hover");
+  let css: string;
 
+  beforeAll(async () => {
+    css = await compileUtilities("hover:text-primary-hover text-primary");
+  });
+
+  it("generates the read-more hover utility from the AA-pinned --primary-hover token", () => {
     expect(normalize(css)).toContain(`.hover\\:text-primary-hover:hover { color: hsl(var(--primary-hover)) }`);
   });
 
-  it("generates the resting read-more utility from the AA-pinned --primary token", async () => {
-    const css = await compileUtilities("text-primary");
-
+  it("generates the resting read-more utility from the AA-pinned --primary token", () => {
     expect(normalize(css)).toContain(`.text-primary { color: hsl(var(--primary)) }`);
   });
 });
