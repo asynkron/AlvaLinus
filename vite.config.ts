@@ -78,9 +78,10 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
-    // Avoid child-process IPC startup failures observed with the forks pool.
-    pool: "threads",
-    // Serialize worker startup on shared hosts after a threads readiness timeout.
+    // A single thread still failed its startup handshake on the Windows verifier.
+    // Use process isolation while keeping startup serialized (earlier forks
+    // failures used two workers).
+    pool: "forks",
     maxWorkers: 1,
     environment: "jsdom",
     globals: true,

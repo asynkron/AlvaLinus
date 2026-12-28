@@ -1,14 +1,26 @@
 # Product and operation roadmap
 
-Reviewed: 2026-12-27 UTC (fk356). Source baseline:
-`956fd5a3f9bbf42839b73c7fa4a88e0e6ef01479`, the prepared task HEAD and
-fk339's merge. This identifies source, not an observed deployment.
+Reviewed: 2026-12-28 UTC (fk371). Source baseline:
+`2e68a6d71990e9a1732e5a0d000b7edda7ea8ddd`, the prepared task HEAD and
+fk369's merge. This identifies source, not an observed deployment.
 
-This refresh supersedes the November 25 roadmap, read in full from this
+This refresh supersedes the December 27 roadmap, read in full from this
 checkout. Its two priorities are delivered and retired below. Earlier
-assessments remain in Git at `0de498e:docs/roadmap.md` and its historical
+assessments remain in Git at `6faff2d:docs/roadmap.md` and its historical
 pointers. Source delivery, effective closure, accepted quality and live
 operation remain separate evidence.
+
+Post-merge reconciliation: **2026-12-28 23:35 UTC**. The candidate now includes
+main through `6da20841168bcc052b7e35a4f88b788d4e6fd424`. Owning reads at 23:18 UTC
+confirm fk373 closed/done with merge `4f19f89` / #206, and fk374 closed/done
+with merge `915e6bd` / #207. Source includes the staffing VAT guidance and
+fk374's staffing validation-focus changes. A fresh owning read at 23:35 UTC
+confirms fk372 closed/done with merge `6da2084` / #205, also included here.
+Both selected guidance improvements are now delivered; do not duplicate them.
+The dated original
+selection and two issue links below remain the planning record. The original
+candidate `eb90d47` passed native quality (452 tests); that receipt does not
+accept these subsequent merges or establish deployment.
 
 ## Where we are
 
@@ -58,9 +70,10 @@ does not require clipboard permission or a working email handler.
 **Boka möte** now opens the shared native
 [MeetingDialog](../src/components/MeetingDialog.tsx) from desktop and mobile
 navigation. It collects name, email, optional phone, preferred date/time and
-project text. Validation identifies and focuses invalid fields. Valid submission
-prepares an addressed email, attempts the external handoff once, and exposes
-selectable recovery plus explicit retry. Every edit discards prepared feedback;
+project text. Validation identifies and focuses invalid fields. Visitors can
+prepare complete selectable text without opening email, or prepare and attempt
+the external handoff once. The prepared section offers explicit opening/retry.
+Both preparation actions stay disabled until an edit, which discards feedback;
 closing retains values in page memory. The requested time needs company
 confirmation. The thank-you message is conditional on the visitor sending the
 email, with no automatic booking, sending or receipt assurance.
@@ -74,16 +87,21 @@ settings, publication and Google's receipt. Working website telemetry is unknown
 
 ## Recent deliveries and ownership reconciliation
 
-Owning `get_task` reads at **19:52 UTC on December 27** confirm these four tasks
+Owning `get_task` reads at **21:48:51–52 UTC on December 28** confirm these tasks
 closed/done with the following merge receipts. Their changes are present in the
-prepared source. These receipts do not accept fk356 or prove deployment.
+prepared source. These receipts do not accept fk371 or prove deployment. The
+provider PR state was not loaded by these local owning snapshots.
 
 | Task | Merge / PR | Delivered outcome and disposition |
 | --- | --- | --- |
-| [fk323](https://app.faktorial.ai/projects/alvalinus/tasks/fk323) | `911171a` / #194 | Test evidence observes the checkout's full revision before/after Vitest; release composition rejects missing, malformed or different revisions. Retire November's source-binding gap. The full-quality completion follow-up below extends its explicitly remaining boundary. |
+| [fk323](https://app.faktorial.ai/projects/alvalinus/tasks/fk323) | `911171a` / #194 | Test evidence observes the checkout's full revision before/after Vitest; release composition rejects missing, malformed or different revisions. Retire November's source-binding gap; fk358 now supplies the subsequent full-quality completion boundary. |
 | [fk324](https://app.faktorial.ai/projects/alvalinus/tasks/fk324) | `e173f6f` / #193 | Prepared calculator fields expose copy/send guidance as accessible descriptions. Retire November's description gap; preserve draft freshness and selectable fields. |
 | [fk338](https://app.faktorial.ai/projects/alvalinus/tasks/fk338) | `ae6e2db` / #196 | Single GTM code installation. Retire the missing-bootstrap scope; retain the explicit external configuration/publication/receipt limits in ADR 0008. Do not duplicate the installation. |
-| [fk339](https://app.faktorial.ai/projects/alvalinus/tasks/fk339) | `956fd5a` / #197 | Meeting dialog, validation, email handoff, selectable recovery and navigation focus restoration. Retire the absent-meeting-workflow gap; the copy-only preparation follow-up below adds a distinct entry action. |
+| [fk339](https://app.faktorial.ai/projects/alvalinus/tasks/fk339) | `956fd5a` / #197 | Meeting dialog, validation, email handoff, selectable recovery and navigation focus restoration. Retire the absent-meeting-workflow gap; fk359 now supplies the distinct copy-only entry action. |
+| [fk358](https://app.faktorial.ai/projects/alvalinus/tasks/fk358) | `5592f23` / #201 | Full repository quality completion is required by release composition and bound to the exact retained test bytes and revision. Retire December 27's first priority: coverage/test-only evidence cannot substitute. This remains repository completion, not authenticated native acceptance or publication. |
+| [fk359](https://app.faktorial.ai/projects/alvalinus/tasks/fk359) | `a8d3d1b` / #202 | Validated meeting preparation without opening email, with selectable recovery and explicit opening/retry. Retire December 27's second priority: the independent copy-only action is implemented. External sending and company confirmation remain separate. |
+| [fk355](https://app.faktorial.ai/projects/alvalinus/tasks/fk355) | `eff9b2d` / #198 | Kalkyler disclosure handles Escape and focus return. Retire the previously active navigation repair from this roadmap's open inventory. |
+| [fk369](https://app.faktorial.ai/projects/alvalinus/tasks/fk369) | `2e68a6d` / #203 | Reconciles feature evidence and F3/F5 roadmap directions in documentation only. Both guidance proposals were unimplemented at the original selection; the issues below own those extensions, with fk373 now delivered in the merged source. |
 
 Earlier contact, staffing, calculator, asset and catalog reconciliation remains
 in the prior roadmap and its Git pointers. It is historical context, not a
@@ -110,20 +128,24 @@ or extending their scope; unresolved overlapping work blocks duplicate creation.
 - [The runner](../scripts/make.js) defines Node 24+, locked dependencies, strict
   TypeScript, production build, static-asset validation and one Vitest session.
   [Release composition](release-runbook.md) joins clean source, rebuilt artifact
-  checksums and retained passing test evidence from the same revision. Failed
-  or all-skipped reports are rejected; publication remains a separate host fact.
+  checksums, retained passing test evidence and full repository quality
+  completion from the same revision. Completion binds the exact test-report
+  bytes and ordered successful phases; stale/malformed/mismatched completion
+  and failed/all-skipped test reports are rejected. Native acceptance and
+  publication remain separate facts.
 
 ## What works less well and what to improve
 
-- Meeting recovery requires first attempting an email launch. A webmail user
-  cannot choose preparation alone, although the complete selectable draft
-  already exists after that attempt. Add an explicit copy-only action at the
-  existing dialog boundary, preserving validation, freshness and retry.
-- A source-stamped passing test report can come from `coverage` as well as
-  `quality`. Release composition has no retained record that all repository
-  quality phases completed. The runbook still requires the operator to connect
-  canonical acceptance separately. Retaining full repository command completion
-  would close a concrete automation gap without claiming native task acceptance.
+- The shared home/contact project inquiry still collects no separate reply
+  email or phone. Merged fk372 now explains including reply details; retire the
+  guidance gap. Contactability still depends on the external email and what the
+  visitor includes. The meeting dialog separately requires E-post and offers
+  optional Telefon. Guidance does not establish sending or receipt.
+- Staffing Momsstatus is optional and self-reported. Leaving it at Ej angivet
+  still omits the basis from the draft. Merged fk373 now explains beside the
+  rate that the recipient must clarify it, with help associated with the
+  Momsstatus control. Retire that guidance gap; optional capture and
+  stated/omitted output remain. A stated basis is not verified tax status.
 - Drainage remains a length-only estimate; soil, depth and access need company
   assessment. Client-visible prices are preliminary and non-binding.
 - Approved editorial photography remains separate work in
@@ -137,43 +159,59 @@ or extending their scope; unresolved overlapping work blocks duplicate creation.
 ## Short-term priorities and issue ownership
 
 Exactly two next-step issues were created through the owning API at
-**2026-12-27 19:54:53–54 UTC**, then independently read back open with matching
+**2026-12-28 21:49:46 and 21:50:03 UTC**, then independently read back at
+**21:50:13–14 UTC**, open with matching
 authored titles/bodies and labels `priority: medium`, `size:medium`:
 
-1. **Retain full repository quality completion —
-   [fk358](https://app.faktorial.ai/projects/alvalinus/tasks/fk358).**
-   Produce completion only after all quality phases succeed for the same
-   observed revision, bind it to the retained test bytes, and require it in
-   deterministic release provenance. Reject stale, absent, malformed or
-   mismatched completion. Coverage/test-only evidence cannot substitute.
-   This extends closed fk323's revision binding; it does not repeat it or
-   manufacture a Faktorial acceptance receipt. Review approval and publication
-   remain separate. Use injected in-memory lifecycle/composition cases and
-   ordinary native quality.
-2. **Prepare a meeting request without launching email —
-   [fk359](https://app.faktorial.ai/projects/alvalinus/tasks/fk359).**
-   Add a Swedish copy-only action using the same validation and composition.
-   Valid preparation exposes complete selectable text with guidance and makes
-   no external launch; invalid preparation retains existing errors/focus.
-   Preserve all field-edit invalidation, existing open-email/retry behavior,
-   conditional thanks, native modal behavior and static boundaries. This
-   extends closed fk339's recovery with an independent preparation action.
-   Extend the existing DOM cases and request ordinary native quality.
+1. **Clarify reply details for the shared home/contact project inquiry —
+   [fk372](https://app.faktorial.ai/projects/alvalinus/tasks/fk372).**
+   **Delivered after selection:** owning read at 23:35 UTC confirms closed/done,
+   merge `6da2084` / #205, now included in this candidate. Retire this guidance
+   gap without creating replacement scope. Original brief:
+   add concise Swedish guidance before preparation/submission on both home
+   `/#kontakt` and `/kontakt/`, accessible at the shared form boundary. Explain
+   how to include reply details in Meddelande or the external email, accurately
+   distinguishing the meeting dialog's separate fields. Preserve existing
+   controls, native validity, selected service and complete selectable drafts;
+   do not add a required reply field or imply sending/receipt or booking.
+   This implements the selected [F3 direction](features/project-inquiry.md)
+   documented by fk369, rather than repeating delivered recovery or fk359.
+2. **Explain unspecified VAT basis beside the staffing rate —
+   [fk373](https://app.faktorial.ai/projects/alvalinus/tasks/fk373).**
+   **Delivered after selection:** owning read at 23:18 UTC confirms closed/done,
+   merge `4f19f89` / #206, now included in this candidate. Retire the selected
+   guidance gap without creating replacement scope. Original brief:
+   add Swedish help beside the rate/Momsstatus controls on `/inhyrning/`,
+   accessible from the relevant control before submission. Explain that
+   Ej angivet requires the recipient to clarify the basis. Keep it optional
+   and self-reported: no inferred basis, tax verification or changed rate
+   encoding. Preserve stated/omitted-basis drafts and edit invalidation.
+   This implements the selected [F5 direction](features/staffing-inquiry.md),
+   extending closed VAT-capture/recovery work rather than recreating it.
 
-The complete pre-creation open inventory at **19:52 UTC** had five records on
-one page: this task, [fk355](https://app.faktorial.ai/projects/alvalinus/tasks/fk355)
-(active Kalkyler Escape/focus work),
-[fk357](https://app.faktorial.ai/projects/alvalinus/tasks/fk357) (active feature
-refinement), [fk354](https://app.faktorial.ai/projects/alvalinus/tasks/fk354)
-(current-source Main analysis collect-failure notice), and
-[fk266](https://app.faktorial.ai/projects/alvalinus/tasks/fk266) (summary-engine
-configuration wait). None owns either selected extension. Keep navigation
-repair, catalog maintenance and those platform incidents with their existing
-owners; this roadmap neither duplicates nor resets them. Bounded closed-task
-searches for provenance and meeting/copy-only work supplemented the current
-inventory and affected-owner reads; they do not prove all historical work absent.
+Both briefs retain the static product boundary and external review/send step.
+They request observable rendered guidance/accessibility coverage at the existing
+owner, reusing sufficient in-memory draft/validation cases, then ordinary native
+quality. No new service, persistence, tracking or compliance assurance is implied.
 
-Implementation belongs to fk358/fk359. This task updates planning documentation
+The complete pre-creation open inventory at **21:48 UTC on December 28** had
+13 records on one page: fk371; Main analysis collect-failure notices fk354,
+fk360–fk366 and fk370; the [fk266](https://app.faktorial.ai/projects/alvalinus/tasks/fk266)
+summary-engine configuration wait; and the
+[fk367](https://app.faktorial.ai/projects/alvalinus/tasks/fk367) system-volume
+capacity human wait with its fk368 question notice. None owns either selected
+extension. Preserve those owners and holds; disk causality for the analysis
+failures is unknown. This roadmap does not reset incidents or authorize cleanup.
+
+Fresh owning reads at **21:48:51–52 UTC** also confirm staffing fk243, fk304,
+fk300 and fk320 closed/done. Source retains optional VAT capture, selectable
+recovery and draft invalidation; fk373 adds explanatory guidance only. The
+bounded closed-task searches for `reply` (8 records) and `momsstatus`
+(21 records) supplement the complete open inventory and affected-owner reads;
+they do not prove all historical work absent. Any new unresolved overlap must
+be reconciled before implementation.
+
+Implementation belongs to fk372/fk373. This task updates planning documentation
 only; no new prose-shape tests or code-proof scripts are warranted.
 
 ## Long-term goals
@@ -190,37 +228,44 @@ only; no new prose-shape tests or code-proof scripts are warranted.
    preliminary-price limits, VAT labels and current-action feedback. Extend
    manual recovery without implying delivery. Define inquiry outcomes and
    privacy/service requirements before introducing automatic submission,
-   persistence, CRM integration or additional measurement.
+   persistence, CRM integration or additional measurement. Preserve the delivered
+   reply-detail guidance and VAT explanation without
+   expanding the runtime boundary.
 4. **Evidence-led cross-product learning.** Compare booking and Asynkron.JsEngine
    only when their source and operation are available. The autonomous factory
    surrounds this static product; factory activity is not website demand.
 
 ## Evidence boundaries and update triggers
 
-- Source review: full previous roadmap, recent commits through `956fd5a`,
-  release writer/consumer/runner and runbook, meeting source and DOM cases,
-  updated project-inquiry/catalog documentation and ADR 0008. Worker-local
-  TypeScript LSP returned `state=ok` for MeetingDialog (including submit/launch)
-  and composeReleaseProvenance at this baseline. No runtime execution is inferred.
+- Source review: full previous roadmap, recent commits through `2e68a6d`,
+  quality lifecycle/release consumer and runbook, meeting preparation source,
+  typed contact/staffing content, InquiryPage and updated F3/F5 documentation.
+  Investigation's worker-local TypeScript LSP returned `state=ok` for
+  MeetingDialog (prepare/launch) and InquiryPage at this baseline. Source and
+  declaration review do not establish execution or live delivery.
 - Exact `../booking` and `../Asynkron.JsEngine` path checks returned false in
   Investigation and again in Build. Cross-repository findings remain unknown.
-- Investigation's factory API snapshot at **2026-12-27 19:48:11.954574309 UTC**
-  covers **1,493,326 durable calls across 36 endpoints over 30 days**; five
-  endpoints were returned, 31 omitted. Task-detail (925,104) and context-check
-  (551,593) dominate that population. This is factory usage, not website traffic.
+- Investigation's retained factory API snapshot at
+  **2026-12-28 21:43:30.764825628 UTC** covers **1,499,832 durable calls across
+  36 endpoints over 30 days**; three endpoints were returned, 33 omitted.
+  Task-detail (928,322) and context-check (554,144) dominate the returned counts.
+  This is factory usage, not website traffic; Build did not remeasure it.
 - Its separate volatile reliability population was truncated: **245 selected,
-  170 matched, 75 conflicting-route unmatched**, zero matched errors, unknown
-  sampling; observed **19:42:49.422917444–19:48:09.512181183 UTC**. Route identity
-  is non-comparable. Do not divide this population by durable counts or infer
-  full-window reliability or a bottleneck.
-- Investigation's DB snapshot at **19:46:54.976401746 UTC** reports **80,301
-  calls, zero errors** for the Cloud serving-process collector since reset
-  **18:39:13.558805631 UTC** (process start **18:39:13.532717702 UTC**).
-  Project attribution, cluster totals and billing remain unknown. Do not
-  compare across reset epochs or combine API/DB populations. The site has no DB.
-- The refreshed fk356 log summary records Investigation completion and Build
+  169 matched, 76 conflicting-route unmatched**, zero matched errors, unknown
+  sampling; observed **21:37:57.780296429–21:43:30.755957226 UTC on December 28**.
+  Route identity is non-comparable. Do not divide this population by durable
+  counts or infer full-window reliability or a bottleneck.
+- Investigation's retained DB snapshot at **2026-12-28 21:43:30.729046775 UTC**
+  reports **90,965 calls, zero errors** for the Cloud serving-process collector since reset
+  **20:34:12.516959908 UTC** (process start **20:34:12.472137034 UTC**).
+  Project-exclusive attribution, cluster totals and billing remain unavailable.
+  Do not compare across reset epochs or combine API/DB populations. The site has no DB.
+- The refreshed fk371 log summary records Investigation completion and Build
   start only. It supplies no deployment, website traffic, inquiry delivery or
   GTM/Ads receipt evidence. No new privacy/compliance verdict follows.
+- Investigation's bounded quality overview (`days=1`, `limit=2`) returned
+  `state=ok`, zero records. This does not establish that historical acceptance
+  is absent, nor accept this candidate.
 - No tests, typechecks, builds or quality commands ran in this agent session.
   No runtime/tests changed and no task-specific Runtime Notes section is present.
   Ordinary native quality/review assess the committed candidate; no passing
