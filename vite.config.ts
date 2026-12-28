@@ -80,7 +80,7 @@ export default defineConfig({
   test: {
     // Avoid child-process IPC startup failures observed with the forks pool.
     pool: "threads",
-    // Serialize worker startup: concurrent threads timed out on shared verification hosts.
+    // Serialize worker startup on shared hosts after a threads readiness timeout.
     maxWorkers: 1,
     environment: "jsdom",
     globals: true,

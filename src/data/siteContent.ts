@@ -577,7 +577,7 @@ export const siteContent = {
       rate: {
         label: "Erbjudet timpris",
         placeholder: "Belopp i kr per timme",
-        hint: "Ange gärna momsstatus för priset i listan nedan eller i beskrivningen.",
+        hint: "Ange gärna momsstatus för priset i listan nedan eller i beskrivningen. Väljer ni Ej angivet behöver mottagaren klargöra om timpriset är inklusive eller exklusive moms.",
       },
       duration: {
         label: "Hur länge gäller uppdraget?",

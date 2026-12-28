@@ -18,7 +18,9 @@ line. The form sits beside a guidance aside ("En tydlig start").
 The form collects, in order: Företagets namn; Kontaktperson; E-post;
 Telefon (valfritt); Organisationsnummer (valfritt); Vad behöver ni inhyrd
 hjälp med?; Erbjudet timpris (with the note "Ange gärna momsstatus för priset
-i listan nedan eller i beskrivningen." and an optional "Momsstatus för
+i listan nedan eller i beskrivningen." followed by guidance that choosing
+"Ej angivet" requires the recipient to clarify whether the rate includes VAT,
+and an optional "Momsstatus för
 timpriset" select offering "inklusive moms" and "exklusive moms"); Hur länge
 gäller uppdraget?; and Beskriv ärendet. Phone, organization number and the
 rate's momsstatus select are optional; every other field is required. Company,
@@ -102,7 +104,9 @@ form presence. The field-order declaration checks labels, required and
 optional attributes, autocomplete hints and the VAT note association. The separate
 `renders the declared optional momsstatus select after the rate field with registry copy`
 declaration maps to F5-US1 and checks the selector's order, optional attribute,
-empty default and declared options. The validation
+empty default and declared options. This case
+also checks that the clarification guidance is visible before submission
+and forms the accessible description of both the rate input and VAT selector. The validation
 declarations check the Swedish messages, focus movement and that no draft is
 opened for invalid input. The mail-draft declaration checks the recipient,
 subject, labeled body values, the self-send confirmation and the fallback link;
@@ -154,14 +158,13 @@ The website cannot confirm delivery or receipt by design. The fallback link
 requires an email handler, but Utkast att kopiera contains the recipient,
 subject and complete labeled body for manual copying into webmail without
 clipboard permissions. The rate's momsstatus select is optional and self-reported:
-visitors who leave it on "Ej angivet" still leave the VAT basis to their
-description, and the website never assumes or confirms a stated basis.
+visitors who leave it on "Ej angivet" are told beside the controls that the
+recipient needs to clarify whether VAT is included. This hint is also exposed
+as the accessible description of the rate input and VAT selector. The website
+never assumes or confirms a stated basis.
 
 ## Roadmap
 
-- Fix: make the consequence of leaving Momsstatus on Ej angivet explicit beside
-  the rate: the recipient must clarify the basis. Keep the choice optional and
-  self-reported; a stated basis is not tax-status verification.
 - Expand: assess a staffing-specific receipt and follow-up workflow, including spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.
