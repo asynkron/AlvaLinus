@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { siteContent } from "../data/siteContent";
@@ -142,13 +143,17 @@ describe("InquiryPage", () => {
     expect(openMailDraftSpy).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent(text.errorSummary);
     expect(screen.queryByRole("textbox", { name: "Utkast att kopiera" })).not.toBeInTheDocument();
-    expect(screen.getByText(text.validation.companyRequired)).toBeInTheDocument();
-    expect(screen.getByText(text.validation.personRequired)).toBeInTheDocument();
-    expect(screen.getByText(text.validation.emailRequired)).toBeInTheDocument();
-    expect(screen.getByText(text.validation.workRequired)).toBeInTheDocument();
-    expect(screen.getByText(text.validation.rateRequired)).toBeInTheDocument();
-    expect(screen.getByText(text.validation.durationRequired)).toBeInTheDocument();
-    expect(screen.getByText(text.validation.descriptionRequired)).toBeInTheDocument();
+    const messages = [
+      text.validation.companyRequired,
+      text.validation.personRequired,
+      text.validation.emailRequired,
+      text.validation.workRequired,
+      text.validation.rateRequired,
+      text.validation.durationRequired,
+      text.validation.descriptionRequired,
+    ];
+    const links = within(screen.getByRole("alert")).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual(messages);
 
     const company = screen.getByLabelText(fieldLabel("company"));
     expect(company).toHaveFocus();
@@ -156,6 +161,48 @@ describe("InquiryPage", () => {
     expect(company).toHaveAttribute("aria-describedby", "inquiry-company-error");
     expect(screen.getByLabelText(fieldLabel("phone"))).not.toHaveAttribute("aria-invalid");
     expect(screen.getByLabelText(fieldLabel("org"))).not.toHaveAttribute("aria-invalid");
+
+    const requiredFields = inquiryFieldOrder.filter((key) => !optionalFields.includes(key));
+    for (const [index, key] of requiredFields.entries()) {
+      const field = screen.getByLabelText(fieldLabel(key));
+      expect(document.getElementById(`inquiry-${key}-error`)).toHaveTextContent(messages[index] ?? "");
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(field.getAttribute("aria-describedby")?.split(" ")).toContain(`inquiry-${key}-error`);
+      const link = within(screen.getByRole("alert")).getByRole("link", { name: messages[index] });
+      expect(link).toHaveAttribute("href", `#inquiry-${key}`);
+      fireEvent.click(link);
+      expect(field).toHaveFocus();
+    }
+    expect(openMailDraftSpy).not.toHaveBeenCalled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("supports keyboard summary navigation and removes cleared errors without losing other targets", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    submit();
+
+    const summary = screen.getByRole("alert");
+    const descriptionLink = within(summary).getByRole("link", { name: text.validation.descriptionRequired });
+    await user.tab({ shift: true });
+    expect(descriptionLink).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByLabelText(fieldLabel("description"))).toHaveFocus();
+    expect(openMailDraftSpy).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText(fieldLabel("description")), "Ett nytt uppdrag");
+    expect(within(summary).queryByRole("link", { name: text.validation.descriptionRequired })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(fieldLabel("description"))).not.toHaveAttribute("aria-invalid");
+
+    await user.click(within(summary).getByRole("link", { name: text.validation.emailRequired }));
+    expect(screen.getByLabelText(fieldLabel("email"))).toHaveFocus();
+    await user.type(screen.getByLabelText(fieldLabel("email")), validValues.email);
+    expect(within(summary).queryByRole("link", { name: text.validation.emailRequired })).not.toBeInTheDocument();
+    expect(within(summary).getAllByRole("link")).toHaveLength(5);
+    await user.click(within(summary).getByRole("link", { name: text.validation.companyRequired }));
+    expect(screen.getByLabelText(fieldLabel("company"))).toHaveFocus();
+    expect(openMailDraftSpy).not.toHaveBeenCalled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("explains an invalid email address and clears the error when the address is corrected", () => {
@@ -164,7 +211,7 @@ describe("InquiryPage", () => {
     submit();
 
     expect(openMailDraftSpy).not.toHaveBeenCalled();
-    expect(screen.getByText(text.validation.emailInvalid)).toBeInTheDocument();
+    expect(screen.getByLabelText(fieldLabel("email"))).toHaveAccessibleDescription(text.validation.emailInvalid);
 
     fillField(fieldLabel("email"), validValues.email);
     expect(screen.queryByText(text.validation.emailInvalid)).not.toBeInTheDocument();
@@ -176,7 +223,7 @@ describe("InquiryPage", () => {
     submit();
 
     expect(openMailDraftSpy).not.toHaveBeenCalled();
-    expect(screen.getByText(text.validation.rateNegative)).toBeInTheDocument();
+    expect(screen.getByLabelText(fieldLabel("rate"))).toHaveAccessibleDescription(`${rateHint()} ${text.validation.rateNegative}`);
     expect(screen.getByLabelText(fieldLabel("rate"))).toHaveAttribute("aria-invalid", "true");
   });
 
@@ -281,7 +328,7 @@ describe("InquiryPage", () => {
     expect(openMailDraftSpy).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText(fieldLabel("email"))).toHaveFocus();
     expect(screen.getByRole("alert")).toHaveTextContent(text.errorSummary);
-    expect(screen.getByText(text.validation.emailInvalid)).toBeInTheDocument();
+    expect(screen.getByLabelText(fieldLabel("email"))).toHaveAccessibleDescription(text.validation.emailInvalid);
     expect(screen.queryByRole("textbox", { name: "Utkast att kopiera" })).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: text.reopenLinkLabel })).not.toBeInTheDocument();
@@ -329,25 +376,7 @@ describe("InquiryPage", () => {
     expect(screen.getByText(rateHint())).toHaveAttribute("id", "inquiry-rate-hint");
   });
 
-  it("keeps validation in helper functions so optional fields stay out of the error set", () => {
-    expect(Object.keys(validateInquiry(validValues))).toHaveLength(0);
-
-    const empty = validateInquiry({
-      company: "",
-      person: "",
-      email: "",
-      phone: "",
-      org: "",
-      work: "",
-      rate: "",
-      duration: "",
-      description: "",
-    });
-    expect(Object.keys(empty)).toEqual([
-      ...inquiryFieldOrder.filter((key) => !optionalFields.includes(key)),
-    ]);
-    expect(empty.rate).toBe(text.validation.rateRequired);
+  it("rejects nonnumeric rate values at the validation boundary", () => {
     expect(validateInquiry({ ...validValues, rate: "abc" }).rate).toBe(text.validation.rateNotAmount);
-    expect(validateInquiry({ ...validValues, email: "foretag@" }).email).toBe(text.validation.emailInvalid);
   });
 });

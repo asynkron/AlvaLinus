@@ -269,9 +269,24 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
           <p className="inquiry-form-note">{inquiry.formNote}</p>
           <form aria-label={inquiry.formAriaLabel} noValidate onSubmit={handleSubmit}>
             {Object.keys(errors).length > 0 ? (
-              <p role="alert" className="inquiry-alert" tabIndex={-1}>
-                {inquiry.errorSummary}
-              </p>
+              <div role="alert" className="inquiry-alert">
+                <p>{inquiry.errorSummary}</p>
+                <ul>
+                  {inquiryFieldOrder.map((key) => errors[key] ? (
+                    <li key={key}>
+                      <a
+                        href={`#inquiry-${key}`}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          document.getElementById(`inquiry-${key}`)?.focus();
+                        }}
+                      >
+                        {errors[key]}
+                      </a>
+                    </li>
+                  ) : null)}
+                </ul>
+              </div>
             ) : null}
             {renderField(inquiryFields.company)}
             <div className="inquiry-fields">
