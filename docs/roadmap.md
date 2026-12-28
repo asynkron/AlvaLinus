@@ -10,6 +10,16 @@ assessments remain in Git at `6faff2d:docs/roadmap.md` and its historical
 pointers. Source delivery, effective closure, accepted quality and live
 operation remain separate evidence.
 
+Post-merge reconciliation: **2026-12-28 23:18 UTC**. The candidate now includes
+main through `915e6bdf6a0b779f39b0f6d5bdc62efd78f3ddd4`. Fresh owning reads
+confirm fk373 closed/done with merge `4f19f89` / #206, and fk374 closed/done
+with merge `915e6bd` / #207. Source includes the staffing VAT guidance and
+fk374's staffing validation-focus changes. fk372 remains open with native
+quality running; do not duplicate or treat it as delivered. The dated original
+selection and two issue links below remain the planning record. The original
+candidate `eb90d47` passed native quality (452 tests); that receipt does not
+accept these subsequent merges or establish deployment.
+
 ## Where we are
 
 AlvaLinus is the static Swedish Svärd Entreprenad React/TypeScript/Vite site.
@@ -89,7 +99,7 @@ provider PR state was not loaded by these local owning snapshots.
 | [fk358](https://app.faktorial.ai/projects/alvalinus/tasks/fk358) | `5592f23` / #201 | Full repository quality completion is required by release composition and bound to the exact retained test bytes and revision. Retire December 27's first priority: coverage/test-only evidence cannot substitute. This remains repository completion, not authenticated native acceptance or publication. |
 | [fk359](https://app.faktorial.ai/projects/alvalinus/tasks/fk359) | `a8d3d1b` / #202 | Validated meeting preparation without opening email, with selectable recovery and explicit opening/retry. Retire December 27's second priority: the independent copy-only action is implemented. External sending and company confirmation remain separate. |
 | [fk355](https://app.faktorial.ai/projects/alvalinus/tasks/fk355) | `eff9b2d` / #198 | Kalkyler disclosure handles Escape and focus return. Retire the previously active navigation repair from this roadmap's open inventory. |
-| [fk369](https://app.faktorial.ai/projects/alvalinus/tasks/fk369) | `2e68a6d` / #203 | Reconciles feature evidence and F3/F5 roadmap directions in documentation only. Its reply-detail and unspecified-VAT guidance proposals are still unimplemented; the two issues below own those extensions. |
+| [fk369](https://app.faktorial.ai/projects/alvalinus/tasks/fk369) | `2e68a6d` / #203 | Reconciles feature evidence and F3/F5 roadmap directions in documentation only. Both guidance proposals were unimplemented at the original selection; the issues below own those extensions, with fk373 now delivered in the merged source. |
 
 Earlier contact, staffing, calculator, asset and catalog reconciliation remains
 in the prior roadmap and its Git pointers. It is historical context, not a
@@ -131,10 +141,10 @@ or extending their scope; unresolved overlapping work blocks duplicate creation.
   offers optional Telefon. Clarify the project guidance without adding required
   fields or implying sending/receipt; see the first priority below.
 - Staffing Momsstatus is optional and self-reported. Leaving it at Ej angivet
-  omits the basis from the draft, without explaining beside the rate that the
-  recipient must clarify it. Explain this consequence while preserving optional
-  capture and stated/omitted output; see the second priority below. A stated
-  basis is not verified tax status.
+  still omits the basis from the draft. Merged fk373 now explains beside the
+  rate that the recipient must clarify it, with help associated with the
+  Momsstatus control. Retire that guidance gap; optional capture and
+  stated/omitted output remain. A stated basis is not verified tax status.
 - Drainage remains a length-only estimate; soil, depth and access need company
   assessment. Client-visible prices are preliminary and non-binding.
 - Approved editorial photography remains separate work in
@@ -164,12 +174,15 @@ authored titles/bodies and labels `priority: medium`, `size:medium`:
    documented by fk369, rather than repeating delivered recovery or fk359.
 2. **Explain unspecified VAT basis beside the staffing rate —
    [fk373](https://app.faktorial.ai/projects/alvalinus/tasks/fk373).**
-   Add Swedish help beside the rate/Momsstatus controls on `/inhyrning/`,
+   **Delivered after selection:** owning read at 23:18 UTC confirms closed/done,
+   merge `4f19f89` / #206, now included in this candidate. Retire the selected
+   guidance gap without creating replacement scope. Original brief:
+   add Swedish help beside the rate/Momsstatus controls on `/inhyrning/`,
    accessible from the relevant control before submission. Explain that
    Ej angivet requires the recipient to clarify the basis. Keep it optional
    and self-reported: no inferred basis, tax verification or changed rate
    encoding. Preserve stated/omitted-basis drafts and edit invalidation.
-   This implements the remaining [F5 direction](features/staffing-inquiry.md#roadmap),
+   This implements the selected [F5 direction](features/staffing-inquiry.md),
    extending closed VAT-capture/recovery work rather than recreating it.
 
 Both briefs retain the static product boundary and external review/send step.
@@ -211,8 +224,9 @@ only; no new prose-shape tests or code-proof scripts are warranted.
    preliminary-price limits, VAT labels and current-action feedback. Extend
    manual recovery without implying delivery. Define inquiry outcomes and
    privacy/service requirements before introducing automatic submission,
-   persistence, CRM integration or additional measurement. Clarify reply details
-   and unspecified VAT now without expanding the runtime boundary.
+   persistence, CRM integration or additional measurement. Complete the owned
+   reply-detail guidance and preserve the delivered VAT explanation without
+   expanding the runtime boundary.
 4. **Evidence-led cross-product learning.** Compare booking and Asynkron.JsEngine
    only when their source and operation are available. The autonomous factory
    surrounds this static product; factory activity is not website demand.
