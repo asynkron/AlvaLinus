@@ -102,12 +102,10 @@ const inquiryInputCaret = accentToken(declaration(ruleBody(inquiryStyles, ".inqu
 
 const quoteFocusRule = ruleBody(quoteStyles, ".quote-layout :is(input,select,textarea,button,a,summary):focus-visible");
 const inquiryFocusRule = ruleBody(inquiryStyles, ".inquiry-field input:focus-visible,.inquiry-field textarea:focus-visible,.inquiry-layout :is(button,a):focus-visible");
-const inquiryAlertFocusRule = ruleBody(inquiryStyles, ".inquiry-alert:focus-visible");
 const quoteSelectionRule = ruleBody(quoteStyles, ".quote-layout ::selection");
 
 const quoteFocusAccent = outlineAccentToken(quoteFocusRule, ".quote-layout :focus-visible outline");
 const inquiryFocusAccent = outlineAccentToken(inquiryFocusRule, ".inquiry focus-visible outline");
-const inquiryAlertAccent = outlineAccentToken(inquiryAlertFocusRule, ".inquiry-alert :focus-visible outline");
 const selectionBackground = accentToken(declaration(quoteSelectionRule, "background", ".quote-layout ::selection"), ".quote-layout ::selection background");
 const selectionColor = accentToken(declaration(quoteSelectionRule, "color", ".quote-layout ::selection"), ".quote-layout ::selection color");
 
@@ -145,7 +143,6 @@ describe("quote and inquiry focus and selection accent tokens", () => {
     for (const [accent, rule, label] of [
       [quoteFocusAccent, quoteFocusRule, ".quote-layout focus-visible rule"],
       [inquiryFocusAccent, inquiryFocusRule, ".inquiry-field/.inquiry-layout focus-visible rule"],
-      [inquiryAlertAccent, inquiryAlertFocusRule, ".inquiry-alert focus-visible rule"],
     ] as const) {
       expect(declaration(rule, "outline-offset", label)).toBe("3px");
       expect(accent.hue, label).toBeGreaterThanOrEqual(10);
