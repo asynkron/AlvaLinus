@@ -21,7 +21,10 @@ persistence or personal-data field is involved.
 Namn; Kundtyp (Privatperson, Företag, BRF eller fastighetsägare);
 Tjänst (the five services or Annat); and Meddelande, whose placeholder asks for
 project, place and desired timing. No phone/email reply field is collected.
-Required controls use native browser validation.
+Required controls use native browser validation. Before either inquiry action,
+the shared form explains in Swedish that it has no separate email/phone fields
+and asks visitors to include how to reach them in Meddelande or their external
+email. It distinguishes Boka möte's required E-post and optional Telefon.
 
 The form uses `method="post"`, `encType="text/plain"` and a `mailto:` action
 with an encoded subject. It has no custom submit handler, persistent draft,
@@ -108,9 +111,10 @@ select options, and build the service-page band destinations.
 runtime boundary: no server, third-party form endpoint, database, secrets,
 authentication or spam-control workflow.
 
-The existing declaration `renders a static email handoff form and footer contact email`
+The declaration `renders accessible reply guidance and a static email handoff on %s`
 checks the actual form attributes, named controls, submit button, handoff-note
-association and in-form fallback link. It does not execute sending, native
+visibility before both actions, meaningful accessible reply guidance on both
+entry points, and the in-form fallback link. It does not execute sending, native
 required-field validation or email software. The about/contact route
 declaration checks the dedicated contact heading. The parameterized
 `carries the stable $id service identity in the $path inquiry action`
@@ -151,16 +155,14 @@ The native submit path depends on a configured compatible email handler; the
 selectable draft offers manual webmail recovery, but the visitor still needs
 external email software and must send the message themselves. The website
 cannot confirm delivery or receipt by design. The home/contact form collects no
-reply address; contactability depends on the external email message and what the
-visitor includes. The meeting dialog separately requires E-post and offers
+separate reply address; its guidance asks visitors to include reply details,
+but contactability still depends on the external email and what they include.
+The meeting dialog separately requires E-post and offers
 optional Telefon, but neither a prepared draft nor an opened email confirms a
 meeting time.
 
 ## Roadmap
 
-- Fix: clarify how home/contact visitors should include reply details in the
-  message or external email; distinguish this from the meeting dialog's required
-  E-post and optional Telefon. Keep preparation separate from sending or booking.
 - Expand: assess reliable submission, spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.
