@@ -2,7 +2,7 @@
 
 Feature: [F4 — Home, navigation and route recovery](../../navigation-and-recovery.md)  
 Status: current  
-Reviewed: 2026-12-27
+Reviewed: 2026-12-29 (footer contact channels; other mappings retain their prior review)
 
 As a site visitor, I want to use route navigation so I can reach service selection, company information or inquiry preparation.
 
@@ -29,7 +29,7 @@ As a site visitor, I want to use route navigation so I can reach service selecti
 - Desktop navigation starts at `lg` (1024px); narrower widths use the mobile menu. Desktop nav links, the Tjänster trigger, Kalkyler summary and Boka möte button carry `py-2` padding inside a `min-h-16` row. Source classes and in-memory tests do not establish rendered tap height.
 - Kalkyler destinations are separately declared in `chrome.calcMenu`: Dränering opens `/draneringsberakning/`, and Uppfart opens `/offertberakning/#uppfart`. Boka möte opens F3's meeting-request dialog without adding a route.
 - Every static document includes the same `GTM-KB8XRDDL` bootstrap from `index.html`. It preserves the dataLayer, queues the GTM start event and inserts the asynchronous loader; published tags, consent settings, Ads configuration and actual receipt remain unverified.
-- The footer's page and service links and the contact email link are inline-flex tap targets carrying `py-2` vertical padding inside the footer grid and list layout. Source classes and retained DOM declarations do not establish rendered target dimensions.
+- The footer's page/service and email links use `inline-flex`; its telephone link uses `flex` on its own row. All carry `py-2` vertical padding inside the footer grid and list layout. Source classes and retained DOM declarations do not establish rendered target dimensions. Email and telephone links do not establish delivery or a connected call.
 
 ## Expected outcome
 
