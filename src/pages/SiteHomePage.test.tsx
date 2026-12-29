@@ -223,12 +223,13 @@ describe("SiteHomePage", () => {
   });
 
   it("keeps the desktop Tjänster dropdown trigger focusable with its five registry-ordered service links", () => {
-    render(<SiteHomePage content={content} />);
+    render(<SiteHomePage currentPath="/dranering/" content={content} />);
 
     const headerNav = within(screen.getByRole("banner")).getByRole("navigation", { name: desktopNavLabel });
     const serviceRoutes = content.routes.filter((route) => route.kind === "service");
     const serviceHrefs = new Set(serviceRoutes.map((route) => route.href));
     const trigger = within(headerNav).getByRole("link", { name: "Tjänster" });
+    act(() => trigger.focus());
     const dropdownLinks = within(headerNav)
       .getAllByRole("link")
       .filter((link) => serviceHrefs.has(link.getAttribute("href") ?? ""));
@@ -236,7 +237,6 @@ describe("SiteHomePage", () => {
     expect(trigger).toHaveAttribute("href", "/tjanster/");
     expect(trigger).toHaveAttribute("aria-haspopup", "true");
 
-    trigger.focus();
     expect(trigger).toHaveFocus();
 
     for (const shiftKey of [false, true]) {
@@ -248,29 +248,75 @@ describe("SiteHomePage", () => {
 
     expect(dropdownLinks).toHaveLength(serviceRoutes.length);
     expect(dropdownLinks.map((link) => link.getAttribute("href"))).toEqual(serviceRoutes.map((route) => route.href));
-    expect(new Set(dropdownLinks.map((link) => link.parentElement)).size).toBe(1);
-
-    const group = trigger.parentElement;
-
-    if (!group) {
-      throw new Error("Missing rendered desktop dropdown group wrapper");
-    }
-
     for (const [index, route] of serviceRoutes.entries()) {
       const link = dropdownLinks[index];
-      const previous = index > 0 ? dropdownLinks[index - 1] : undefined;
-
-      if (!link || (index > 0 && !previous)) {
+      if (!link) {
         throw new Error(`Missing rendered desktop dropdown service link for ${route.label}`);
       }
 
-      expect(group.contains(link)).toBe(true);
       expect(link).toHaveAccessibleName(route.label);
-
-      if (previous) {
-        expect(previous.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      }
+      expect(link).toBeVisible();
+      if (route.href === "/dranering/") expect(link).toHaveAttribute("aria-current", "page");
     }
+  });
+
+  it.each(["parent", "service"] as const)("dismisses desktop Tjänster with Escape from its %s while hovered and focused", (origin) => {
+    render(<SiteHomePage content={content} />);
+    const navigation = screen.getByRole("navigation", { name: desktopNavLabel });
+    const trigger = within(navigation).getByRole("link", { name: "Tjänster" });
+    const outside = within(navigation).getByRole("link", { name: "Om oss" });
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(within(navigation).queryByRole("link", { name: "Dränering" })).not.toBeInTheDocument();
+    fireEvent.mouseEnter(trigger);
+    const service = within(navigation).getByRole("link", { name: "Dränering" });
+    expect(service).toBeVisible();
+    act(() => trigger.focus());
+    const focusedLink = origin === "parent" ? trigger : service;
+    act(() => focusedLink.focus());
+
+    for (const shiftKey of [false, true]) {
+      // JSDOM cannot perform Tab navigation; preserve the browser's default.
+      expect(fireEvent.keyDown(focusedLink, { key: "Tab", shiftKey })).toBe(true);
+    }
+    expect(fireEvent.keyDown(focusedLink, { key: "Enter" })).toBe(true);
+    fireEvent.keyDown(focusedLink, { key: "Escape" });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(service).not.toBeVisible();
+    expect(within(navigation).queryByRole("link", { name: "Dränering" })).not.toBeInTheDocument();
+    // The native hidden ancestor removes every service link from Tab order.
+    expect(service.closest("[hidden]")).not.toBeNull();
+    expect(fireEvent.keyDown(trigger, { key: "Tab" })).toBe(true);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.mouseLeave(trigger);
+    expect(service).not.toBeVisible();
+    fireEvent.mouseEnter(trigger);
+    expect(service).toBeVisible();
+    fireEvent.mouseLeave(trigger);
+    expect(service).toBeVisible(); // Focus still holds the submenu open.
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    act(() => outside.focus());
+    act(() => trigger.focus());
+    expect(service).toBeVisible();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    act(() => service.focus());
+    expect(service).toHaveFocus();
+    act(() => outside.focus());
+    expect(service).not.toBeVisible();
+  });
+
+  it("closes the hover-only Tjänster submenu when the pointer leaves", () => {
+    render(<SiteHomePage content={content} />);
+    const navigation = screen.getByRole("navigation", { name: desktopNavLabel });
+    const trigger = within(navigation).getByRole("link", { name: "Tjänster" });
+    fireEvent.mouseEnter(trigger);
+    const service = within(navigation).getByRole("link", { name: "Dränering" });
+    expect(service).toBeVisible();
+    fireEvent.mouseLeave(trigger);
+    expect(service).not.toBeVisible();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("opens the desktop Kalkyler disclosure straight to the drainage and driveway calculators", () => {
@@ -471,6 +517,7 @@ describe("SiteHomePage", () => {
         .map((link) => ({ label: link.textContent?.trim(), href: link.getAttribute("href") }));
 
     const header = screen.getByRole("banner");
+    act(() => within(header).getByRole("link", { name: "Tjänster" }).focus());
     expect(renderedNav(within(header).getByRole("navigation", { name: desktopNavLabel }))).toEqual(headerNav);
 
     fireEvent.click(screen.getByRole("button", { name: menuOpenLabel }));
