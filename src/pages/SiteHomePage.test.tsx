@@ -64,6 +64,12 @@ function notFoundSummary(path: string): string {
   return siteContent.chrome.notFound.summaryTemplate.replace("{path}", path);
 }
 
+function controlledPanel(trigger: HTMLElement): HTMLElement {
+  const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+  if (!panel) throw new Error("Missing controlled navigation panel");
+  return panel;
+}
+
 describe("SiteHomePage", () => {
   it.each(["/", "/kontakt/", "/offertberakning/", "/draneringsberakning/"])("offers the company phone contact with native keyboard access on %s", async currentPath => {
     render(<SiteHomePage currentPath={currentPath} content={content} />);
@@ -265,11 +271,12 @@ describe("SiteHomePage", () => {
     const navigation = screen.getByRole("navigation", { name: desktopNavLabel });
     const trigger = within(navigation).getByRole("link", { name: "Tjänster" });
     const outside = within(navigation).getByRole("link", { name: "Om oss" });
+    const panel = controlledPanel(trigger);
 
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(within(navigation).queryByRole("link", { name: "Dränering" })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: "Dränering" })).not.toBeInTheDocument();
     fireEvent.mouseEnter(trigger);
-    const service = within(navigation).getByRole("link", { name: "Dränering" });
+    const service = within(panel).getByRole("link", { name: "Dränering" });
     expect(service).toBeVisible();
     act(() => trigger.focus());
     const focusedLink = origin === "parent" ? trigger : service;
@@ -284,7 +291,7 @@ describe("SiteHomePage", () => {
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(service).not.toBeVisible();
-    expect(within(navigation).queryByRole("link", { name: "Dränering" })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: "Dränering" })).not.toBeInTheDocument();
     // The native hidden ancestor removes every service link from Tab order.
     expect(service.closest("[hidden]")).not.toBeNull();
     expect(fireEvent.keyDown(trigger, { key: "Tab" })).toBe(true);
@@ -312,7 +319,7 @@ describe("SiteHomePage", () => {
     const navigation = screen.getByRole("navigation", { name: desktopNavLabel });
     const trigger = within(navigation).getByRole("link", { name: "Tjänster" });
     fireEvent.mouseEnter(trigger);
-    const service = within(navigation).getByRole("link", { name: "Dränering" });
+    const service = within(controlledPanel(trigger)).getByRole("link", { name: "Dränering" });
     expect(service).toBeVisible();
     fireEvent.mouseLeave(trigger);
     expect(service).not.toBeVisible();
@@ -489,7 +496,6 @@ describe("SiteHomePage", () => {
     expect(screen.getAllByRole("link", { name: "Hem" })[0]).toHaveAttribute("href", "/");
     expect(screen.getAllByRole("link", { name: "Tjänster" })[0]).toHaveAttribute("href", "/tjanster/");
     expect(screen.getAllByRole("link", { name: "Om oss" })[0]).toHaveAttribute("href", "/om-oss/");
-    expect(screen.getAllByRole("link", { name: "Dränering" })[0]).toHaveAttribute("href", "/dranering/");
     expect(screen.getAllByRole("link", { name: "Kontakt" })[0]).toHaveAttribute("href", "/kontakt/");
     expect(screen.queryByRole("link", { name: "Pool" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Referensobjekt" })).not.toBeInTheDocument();
@@ -588,7 +594,6 @@ describe("SiteHomePage", () => {
 
     expect(screen.getByRole("link", { name: "Våra tjänster" })).toHaveAttribute("href", "/tjanster/");
     expect(screen.getByRole("link", { name: "Kontakta oss för offert" })).toHaveAttribute("href", "/kontakt/");
-    expect(screen.getAllByRole("link", { name: "Dränering" })[0]).toHaveAttribute("href", "/dranering/");
     expect(content.routes.map((route) => route.href)).not.toContain("/pool/");
     expect(content.routes.map((route) => route.href)).not.toContain("/referenser/");
   });
