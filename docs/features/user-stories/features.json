@@ -517,16 +517,16 @@
           "Service preselected from a service-page inquiry action",
           "Native required-field validation",
           "Mail-client handoff",
-          "Visible email fallback",
+          "Visible company email and telephone links",
           "Handoff explanation associated with the form",
           "Complete selectable project draft after explicit valid preparation",
           "Prepared draft discarded on every control edit",
           "Native Boka möte dialog with six fields; optional phone",
           "Meeting draft prepared or opening failed; explicit retry and manual recovery"
         ],
-        "current_limitations": "The Contact section collects no email or phone; Boka möte additionally collects email and optional phone plus preferred date/time. Mailto and selectable text require the visitor to send email themselves. The site stores no inquiry and cannot observe sending, delivery, receipt or time confirmation. Automatic delivery or a genuine receipt requires a separate service decision.",
+        "current_limitations": "The Contact form collects no separate reply email or phone; its guidance asks visitors to include reply details in Meddelande or their external email. Boka möte additionally collects email and optional phone plus preferred date/time. Company email and telephone links are visible beside the contact form and in shared footers. Mailto and selectable text require the visitor to send email themselves; a telephone link does not transmit a prepared draft or establish a connected call. The site stores no inquiry and cannot observe sending, delivery, receipt or time confirmation. Automatic delivery or a genuine receipt requires a separate service decision.",
         "failure_behavior": "Browser validation can block blank required fields; a missing or incompatible mail client can prevent handoff without a site error receipt.",
-        "recovery": "Explicitly prepare valid current input, then manually copy the complete addressed selectable draft into webmail without a mail handler or clipboard permission. No draft persists across reloads.",
+        "recovery": "Explicitly prepare valid current input, then manually copy the complete addressed selectable draft into webmail without a mail handler or clipboard permission. No draft persists across reloads. The visible telephone number offers separate contact, without transmitting that draft or confirming a connected call.",
         "runtime_owners": [
           "src/pages/SiteHomePage.tsx",
           "src/data/siteContent.ts",
@@ -561,9 +561,9 @@
             {
               "framework": "vitest",
               "path": "src/pages/SiteHomePage.test.tsx",
-              "name": "renders a static email handoff form and footer contact email",
+              "name": "renders accessible reply guidance and a static email handoff on %s",
               "evidence_type": "direct",
-              "supports": "Checks form method, mailto action, text/plain encoding, named controls, submit button, aria-describedby note association, explanation before the button, in-form fallback recipient/subject and absence of a sent confirmation. Does not send mail, exercise native validation or establish a separate home rendering."
+              "supports": "Checks form method, mailto action, text/plain encoding, named controls, submit button, accessible reply/handoff guidance before both actions, in-form fallback recipient/subject, footer email and absence of a sent confirmation on home and /kontakt/. Does not send mail or exercise native validation or email software."
             },
             {
               "framework": "vitest",
@@ -720,9 +720,9 @@
             {
               "framework": "vitest",
               "path": "src/pages/SiteHomePage.test.tsx",
-              "name": "renders a static email handoff form and footer contact email",
+              "name": "renders accessible reply guidance and a static email handoff on %s",
               "evidence_type": "direct",
-              "supports": "Checks the in-form fallback mailto recipient and subject and the footer's recipient-only email link on /kontakt/; does not exercise email software or copying."
+              "supports": "Checks the in-form fallback mailto recipient and subject and the footer's recipient-only email link on home and /kontakt/; does not exercise email software or copying."
             },
             {
               "framework": "vitest",
@@ -744,11 +744,12 @@
           "variants": [
             "Footer contact is available on every ready routed page and not-found.",
             "ContactLinkBand on about and index leads to /kontakt/ and on service pages to /kontakt/?tjanst=<service id>, rather than embedding another form.",
-            "The in-form fallback email link includes the configured subject; the footer email link contains only the recipient."
+            "The in-form fallback email link includes the configured subject; the footer email link contains only the recipient.",
+            "Home and /kontakt/ contact sections and the shared footer also offer 070-214 67 83 as tel:+46702146783, alongside the email address. This separate contact choice is documented and mapped to the existing phone declaration in F3-US1; it does not send a prepared written draft."
           ],
           "expected_outcome": "The visitor has the company email address; no website receipt is implied.",
           "failure_behavior": "The mailto link still depends on the user's email handler.",
-          "recovery": "Copy the address into a working client or webmail; the site supplies no alternative transport."
+          "recovery": "Copy the address into a working client or webmail. To retain entered project details, use the form's selectable addressed draft and copy it manually into that email tool. Sending the written inquiry still happens outside the site. Alternatively, use the visible telephone number for a separate discussion; the telephone link does not transmit the draft or confirm that a call connected."
         }
       ],
       "user_story_documents": [
@@ -1029,7 +1030,7 @@
             "Desktop navigation starts at lg (1024px); narrower widths use the mobile menu. Desktop nav links, the Tjänster trigger, Kalkyler summary and Boka möte button carry py-2 padding inside a min-h-16 row. Source classes and in-memory tests do not establish rendered tap height.",
             "Kalkyler destinations are separately declared in chrome.calcMenu: Dränering opens /draneringsberakning/, and Uppfart opens /offertberakning/#uppfart. Boka möte opens F3's meeting-request dialog without adding a route.",
             "Every static document includes the same GTM-KB8XRDDL bootstrap from index.html. It preserves the dataLayer, queues the GTM start event and inserts the asynchronous loader; published tags, consent settings, Ads configuration and actual receipt remain unverified.",
-            "The footer's page and service links and the contact email link are inline-flex tap targets carrying py-2 vertical padding inside the footer grid and list layout. Source classes and retained DOM declarations do not establish rendered target dimensions.",
+            "The footer's page/service and email links use inline-flex; its telephone link uses flex on its own row. All carry py-2 vertical padding inside the footer grid and list layout. Source classes and retained DOM declarations do not establish rendered target dimensions. Email and telephone links do not establish delivery or a connected call.",
             "Home and /kontakt/ contact sections and the shared footer show 070-214 67 83 as tel:+46702146783 alongside linus.svardd@outlook.com; native links support keyboard focus."
           ],
           "expected_outcome": "A declared static route can be selected for F1, F2, F3, F5 or F6.",

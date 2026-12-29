@@ -2,7 +2,7 @@
 
 Feature: [F3 — Prepare an initial project inquiry](../../project-inquiry.md)  
 Status: current  
-Reviewed: 2026-11-23
+Reviewed: 2026-12-29 (contact evidence mapping; other mappings retain their prior review)
 
 As a property owner or project representative, I want to enter initial project details in the inquiry form so I can prepare a useful first discussion.
 
@@ -49,7 +49,7 @@ Use Förbered utkast att kopiera to prepare valid current input without opening 
 - [src/pages/SiteHomePage.tsx](../../../../src/pages/SiteHomePage.tsx)
 - [src/lib/inquiry-service.ts](../../../../src/lib/inquiry-service.ts)
 
-- vitest, [src/pages/SiteHomePage.test.tsx](../../../../src/pages/SiteHomePage.test.tsx), declaration `renders a static email handoff form and footer contact email` (direct): Checks form method, mailto action, text/plain encoding, named controls, submit button, aria-describedby note association, explanation before the button, in-form fallback recipient/subject and absence of a sent confirmation. Does not send mail, exercise native validation or establish a separate home rendering.
+- vitest, [src/pages/SiteHomePage.test.tsx](../../../../src/pages/SiteHomePage.test.tsx), declaration `renders accessible reply guidance and a static email handoff on %s` (direct): Checks form method, mailto action, text/plain encoding, named controls, submit button, accessible reply/handoff guidance before both actions, in-form fallback recipient/subject, footer email and absence of a sent confirmation on home and /kontakt/. Does not send mail or exercise native validation or email software.
 - vitest, [src/pages/SiteHomePage.test.tsx](../../../../src/pages/SiteHomePage.test.tsx), declaration `carries the stable $id service identity in the $path inquiry action` (direct): Parameterized over the five service pages; checks each rendered band link's `/kontakt/?tjanst=<service id>` destination against the typed service id.
 - vitest, [src/pages/SiteHomePage.test.tsx](../../../../src/pages/SiteHomePage.test.tsx), declaration `follows a service page inquiry action into contact, selects that service and preserves a later manual change` (direct): Follows the rendered link's URL into /kontakt/, checks the recognized Dränering preselection in the named service select and a manual change to Annat. Does not send mail.
 - vitest, [src/pages/SiteHomePage.test.tsx](../../../../src/pages/SiteHomePage.test.tsx), declaration `keeps the typed default service selection on home and direct contact without inquiry context` (direct): Checks the first typed option without context on home and /kontakt/.

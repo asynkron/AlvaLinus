@@ -1,5 +1,16 @@
 # Feature catalog
 
+2026-12-29 contact-channel reconciliation: home, `/kontakt/` and the shared
+footer expose both linus.svardd@outlook.com and 070-214 67 83 through native
+email and telephone links. F3/F4 summaries and structured records now agree
+with their existing telephone evidence. F3-US1/US2 reference the current
+parameterized reply-guidance declaration, replacing its absent earlier name.
+F3-US2 distinguishes copying an email
+address or prepared draft into webmail from choosing telephone contact; a call
+does not transmit the draft or establish a website receipt. Only these contact
+boundaries were re-dated. The twelve routes, five services and published
+identities remain unchanged; external handlers and delivery remain unverified.
+
 2026-12-28 bounded reconciliation: the typed route registry still declares the
 same twelve routes and five service records. Footer source/evidence prose and
 F4-US1's structured variant now agree that padding classes and retained DOM
@@ -61,7 +72,7 @@ is the authority for visible sections.
 
 | Route/view | Outcome documentation and stories | Relevant sections |
 | --- | --- | --- |
-| `/` | F1-US1; F2-US1/US2; F3-US1/US2; F4-US1 | Header; decorative photo hero and two actions; quality/trust/sustainability statements; route shortcuts; five service cards; four process steps; trust cards; contact form/address; footer. |
+| `/` | F1-US1; F2-US1/US2; F3-US1/US2; F4-US1 | Header; decorative photo hero and two actions; quality/trust/sustainability statements; route shortcuts; five service cards; four process steps; trust cards; contact form with email and telephone links; footer. |
 | `/tjanster/` | F1-US1; F2-US1; F4-US1 | Hero and breadcrumb; five service cards; trust cards; conditional partners; contact link band; footer. |
 | `/stensattning/` | [F1-US2](user-stories/F1/F1-US2.md) | Hero; service summary; paving/wall tags; suitability aside; process; inquiry band; footer. |
 | `/markarbete/` | [F1-US3](user-stories/F1/F1-US3.md) | Hero; broad groundwork summary; excavation/site tags; suitability aside; process; inquiry band; footer. |
@@ -70,7 +81,7 @@ is the authority for visible sections.
 | `/tradgardsplanering/` | [F1-US6](user-stories/F1/F1-US6.md) | Hero; levels/surfaces/planting summary and tags; suitability aside; process; inquiry band; footer. |
 | `/om-oss/` | [F2-US1](user-stories/F2/F2-US1.md) | Hero and breadcrumb; company paragraphs; contact link band; footer. |
 | `/inhyrning/` | [F5-US1](user-stories/F5/F5-US1.md), [F5-US2](user-stories/F5/F5-US2.md) | Hero and breadcrumb; staffing inquiry form with Swedish validation, VAT note, optional momsstatus select and mail-draft handoff carrying a stated basis beside the rate while omission preserves the declared body; selectable addressed draft and reopen link after valid submit, discarded on edits; guidance aside; footer. |
-| `/kontakt/` | [F3-US1](user-stories/F3/F3-US1.md), [F3-US2](user-stories/F3/F3-US2.md) | Hero; quote/site-visit prompt; email address; native form; footer. |
+| `/kontakt/` | [F3-US1](user-stories/F3/F3-US1.md), [F3-US2](user-stories/F3/F3-US2.md) | Hero; quote/site-visit prompt; email and telephone links; native form; footer. |
 | `/offertberakning/` | [F6-US1](user-stories/F6/F6-US1.md), [F6-US2](user-stories/F6/F6-US2.md), [F6-US3](user-stories/F6/F6-US3.md), [F6-US4](user-stories/F6/F6-US4.md), [F6-US5](user-stories/F6/F6-US5.md); [F4-US1](user-stories/F4/F4-US1.md) | Hero; breadcrumb; calculator choice (`#uppfart` selects the driveway calculator) with preliminary total, share link carrying the measurements and any written note, email handoff and print; footer. |
 | `/draneringsberakning/` | [F6-US1](user-stories/F6/F6-US1.md), [F6-US2](user-stories/F6/F6-US2.md), [F6-US3](user-stories/F6/F6-US3.md), [F6-US4](user-stories/F6/F6-US4.md), [F6-US5](user-stories/F6/F6-US5.md); [F4-US1](user-stories/F4/F4-US1.md) | Hero; breadcrumb; drainage length calculator with preliminary total, share link carrying the measurements and any written note, email handoff and print; footer. |
 | Keyboard bypass on all rendered states | [F4-US3](user-stories/F4/F4-US3.md) | Hoppa till innehåll precedes Header and points to one #content target; ready bodies have tabindex=-1, availability sections do not. |
@@ -80,6 +91,10 @@ is the authority for visible sections.
 nothing because `partners` is empty. About copy is on the dedicated about page;
 home has process and trust sections instead. No separate Pool or Referensobjekt
 route is declared.
+
+Every ready route and in-app not-found view has the shared footer's email and
+telephone links. The empty-services home/index state has no footer; header
+navigation and its Kontakta oss action still lead to the contact page.
 
 The 2026-11-19 F6 sharing review maps the already-delivered fk276 shared-control
 lifecycle to F6-US4, preserving the later F5 reconciliation and existing F6

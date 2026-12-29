@@ -1,6 +1,6 @@
 # F3: Prepare an initial project inquiry
 
-Reviewed: 2026-12-28 (contact and meeting handoff boundaries). Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-29 (company contact channels and written-draft recovery; meeting handoff reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
 
 The current outcome is preparing an addressed inquiry with useful project
 details. The website cannot establish that an email was sent, delivered or read.
@@ -9,8 +9,11 @@ details. The website cannot establish that an email was sent, delivered or read.
 
 Home `/#kontakt` and `/kontakt/` render the same Contact section.
 The dedicated route adds a hero and breadcrumb. The quote/site-visit prompt and
-visible email address sit beside the form. Every ready page's footer also shows
-the configured email. About, index and service pages use a contact link band.
+visible company contacts sit beside the form: linus.svardd@outlook.com and
+070-214 67 83, linked with `mailto:` and `tel:+46702146783`. Every ready page's
+footer, including in-app not-found, also shows both contacts. Telephone contact
+is a separate choice; it does not transmit a prepared inquiry or confirm a call.
+About, index and service pages use a contact link band.
 On the five service pages the band's inquiry action targets
 `/kontakt/?tjanst=<service id>`, where the id is the typed service record id;
 about and index keep the generic `/kontakt/` destination. The parameter is the
@@ -103,9 +106,9 @@ default and never becomes a new option or form content.
 ## Source, states and evidence
 
 [Typed contact content](../../src/data/siteContent.ts) owns the recipient,
-subject, labels, choices and email items.
+subject, labels, choices and company email/telephone items.
 [Contact and Footer](../../src/pages/SiteHomePage.tsx) render the form and
-address, resolve the query context against the typed service records and
+contact links, resolve the query context against the typed service records and
 select options, and build the service-page band destinations.
 [ADR 0006](../adrs/0006-static-email-contact-handoff.md) is the accepted
 runtime boundary: no server, third-party form endpoint, database, secrets,
@@ -142,11 +145,19 @@ actual selected options, required-field invalidity and all four control edits,
 including edit-and-restore. These are in-memory DOM proofs, not external email
 or operating-system clipboard acceptance.
 
+The existing declaration `offers the company phone contact with native keyboard access on %s`
+checks literal telephone destinations and labels, focusability and retained
+email in home, contact and both calculator footers, plus home/contact sections.
+F3-US1 and F4-US1 retain the mappings. It does not execute a phone handler or
+establish that a call connected.
+
 The contact body stays available when
 the services list is empty. A mail handler can fail without
 a website error state. Recovery is explicitly preparing the complete selectable
-draft and manually copying it into a working email tool. There is no persistent draft recovery or alternate
-submission channel. Project details leave through the visitor's external mail
+draft and manually copying it into a working email tool. There is no persistent
+draft recovery or alternate written-draft submission channel. The visible
+telephone link offers separate contact without sending that draft; neither
+link establishes successful contact. Project details leave through the visitor's external mail
 handoff; this catalog makes no privacy-law or compliance assurance claim.
 
 ## What Works Less Well

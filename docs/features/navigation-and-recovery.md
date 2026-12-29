@@ -1,6 +1,6 @@
 # F4: Home, navigation and route recovery
 
-Reviewed: 2026-12-28 (footer source and evidence reconciliation). Runtime: `ui`. Product role: `surface`.
+Reviewed: 2026-12-29 (footer contact channels; other source/evidence boundaries reviewed 2026-12-28). Runtime: `ui`. Product role: `surface`.
 Supports **F1, F2, F3, F5 and F6**, all active customer-outcome features.
 
 Home and shared route handling make the service, company and inquiry outcomes
@@ -31,10 +31,13 @@ or the focused toggle closes an open menu and returns focus to the toggle;
 the menu can reopen.
 Tab/Shift+Tab events are not cancelled; Escape elsewhere in the header leaves
 both menu and focus unchanged. Subpages have a Hem breadcrumb.
-Footer repeats page and service links and the contact email on ready routes,
-including not-found. The footer's page and service links and the contact email
-are inline-flex links carrying `py-2` vertical padding inside the footer grid
-and list layout. These classes do not establish rendered target dimensions.
+Footer repeats page and service links, linus.svardd@outlook.com and
+070-214 67 83 on ready routes, including in-app not-found. The contact links use
+`mailto:` and `tel:+46702146783`; opening either link does not establish sending,
+delivery or a connected call. Page/service and email links use `inline-flex`;
+the telephone link uses `flex` on its own row. All carry `py-2` vertical padding
+inside the footer grid and list layout. These classes do not establish rendered
+target dimensions.
 
 Desktop and mobile header navigation and the footer's page and service lists
 derive from the typed route registry: each page or service destination's
@@ -193,7 +196,7 @@ the mobile menu. Native dialog focus containment is browser-owned, not simulated
 by the in-memory fixture. fk356 also removed the footer and inventory
 source-string guards and
 hard-coded utility arithmetic. Those checks did not measure rendered targets.
-Existing route-registry and footer email DOM cases remain in SiteHomePage.test.tsx;
+Existing route-registry and footer email/telephone DOM cases remain in SiteHomePage.test.tsx;
 actual rendered tap sizes remain unverified.
 
 ## Shared external tag integration
