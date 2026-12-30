@@ -1182,14 +1182,14 @@
         ],
         "principal_states": [
           "Ready staffing inquiry page with optional momsstatus select defaulting to Ej angivet",
-          "Swedish per-field validation feedback",
+          "Swedish per-field validation feedback with ordered summary links to invalid controls",
           "Mail-draft handoff with a stated basis beside the rate or the unchanged declared body on omission, plus self-send confirmation",
           "Fallback reopen draft link and read-only selectable addressed draft for manual copying",
           "Edited form retains values but discards the prior draft confirmation, selectable preview and reopen link"
         ],
         "current_limitations": "The mailto handoff and reopen link require a configured mail client; the complete selectable draft can instead be copied into webmail without a handler or clipboard API. The site stores no inquiry, tracks no delivery and displays no confirmed-send state. The rate's momsstatus is optional and self-reported through the select or description; Ej angivet leaves it unspecified and the site never confirms a stated basis.",
         "failure_behavior": "Custom Swedish validation blocks blank required fields, a malformed email and a missing, non-numeric or negative rate with per-field messages and an alert summary; a missing or incompatible mail client can prevent handoff without a site error receipt.",
-        "recovery": "Correct the named fields, reopen the draft in a working mail client, or manually copy the complete selectable recipient, subject and labeled body into webmail. The site offers no persistent draft recovery. After editing any field or momsstatus, submit valid current details again to create a fresh draft; restoring earlier values does not revive old feedback or retract an external draft.",
+        "recovery": "Use the validation summary links by keyboard or pointer to focus the named fields. Editing a field removes its message and link while other error targets remain available; submit again to validate current values. Reopen the draft in a working mail client, or manually copy the complete selectable recipient, subject and labeled body into webmail. The site offers no persistent draft recovery. After editing any field or momsstatus, submit valid current details again to create a fresh draft; restoring earlier values does not revive old feedback or retract an external draft.",
         "runtime_owners": [
           "src/pages/InquiryPage.tsx",
           "src/data/siteContent.ts"
@@ -1200,7 +1200,7 @@
         "customer_outcome": "Companies can prepare a staffing inquiry addressed to the company with assignment, rate, optional self-reported momsstatus, duration and contact details.",
         "outcome_signals": [
           "In an observed browser task, the nine original inquiry controls plus the optional momsstatus select can be located in order with required and optional marks.",
-          "Submitting invalid input names each blocking field in Swedish and opens no draft.",
+          "Submitting invalid input names each blocking field in Swedish and opens no draft; summary links focus the named controls and editing one removes its error without losing other targets.",
           "A valid submit exposes the linus.svardd@outlook.com draft with its subject and labeled body, carries a selected momsstatus beside the rate or preserves the declared body when omitted, and tells the visitor they send the email themselves."
         ]
       },
@@ -1223,7 +1223,7 @@
               "path": "src/pages/InquiryPage.test.tsx",
               "name": "collects the nine fields in mockup order with required and optional marks",
               "evidence_type": "direct",
-              "supports": "Checks field order, required/optional attributes, autocomplete hints, the rate minimum, the VAT note association, the guidance aside and the handoff note. Does not establish visual layout."
+              "supports": "Checks that company precedes description, required/optional attributes, company/person autocomplete hints, email/phone types, the rate minimum, the VAT note association, the guidance aside and the handoff note. Does not establish every field's order or visual layout."
             },
             {
               "framework": "vitest",
@@ -1237,7 +1237,14 @@
               "path": "src/pages/InquiryPage.test.tsx",
               "name": "explains every missing required field in Swedish and focuses the first invalid field",
               "evidence_type": "direct",
-              "supports": "Checks the alert summary, the seven per-field Swedish messages, aria-invalid/aria-describedby wiring, optional fields staying unmarked and focus on the first invalid control."
+              "supports": "Checks the seven summary links in field order, per-field Swedish messages, aria-invalid/aria-describedby wiring, optional phone/organization controls staying unmarked, focus on the first invalid control and every clicked link's target, and no draft or confirmation for invalid input."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/pages/InquiryPage.test.tsx",
+              "name": "supports keyboard summary navigation and removes cleared errors without losing other targets",
+              "evidence_type": "direct",
+              "supports": "Checks Shift+Tab to the description error link, Enter focusing its control, removal of edited description/email links and description aria-invalid, remaining email/company focus targets and five remaining links after those edits, with no draft or confirmation. In-memory DOM interaction does not establish a full browser or assistive-technology flow."
             },
             {
               "framework": "vitest",
@@ -1256,9 +1263,9 @@
             {
               "framework": "vitest",
               "path": "src/pages/InquiryPage.test.tsx",
-              "name": "keeps validation in helper functions so optional fields stay out of the error set",
-              "evidence_type": "direct",
-              "supports": "Checks the validation helper directly: error key order, the missing-rate and non-numeric-rate messages, the malformed-email message and optional fields staying outside the set."
+              "name": "rejects nonnumeric rate values at the validation boundary",
+              "evidence_type": "technical",
+              "supports": "Checks only that validateInquiry returns the declared nonnumeric-rate message for rate \"abc\". Does not render the input, inspect other errors or exercise the draft handoff."
             },
             {
               "framework": "vitest",
@@ -1274,19 +1281,22 @@
             "The typed Inhyrning route is declared in the registry."
           ],
           "flow": [
-            "Open /inhyrning/ from the header Inhyrning link or a not-found shortcut.",
+            "Open /inhyrning/ from the header Inhyrning link (desktop, mobile or footer) or a not-found shortcut.",
+            "Read Söker ni en F-skattare? and the En tydlig start aside.",
             "Enter Företagets namn, Kontaktperson and E-post; Telefon and Organisationsnummer are optional.",
             "Enter what help is needed and the offered hourly rate; optionally select Momsstatus för timpriset (inklusive moms or exklusive moms), then enter how long the assignment runs.",
-            "Describe the assignment in Beskriv ärendet."
+            "Describe the assignment in Beskriv ärendet.",
+            "Submit; if validation blocks the handoff, follow an error-summary link to its control, edit the named fields and submit again."
           ],
           "variants": [
-            "Missing required fields show a role=alert summary, one Swedish message per field, aria-invalid/aria-describedby and focus on the first invalid field.",
-            "A malformed email and a missing, non-numeric or negative rate each get their own Swedish message; correcting a field clears its message.",
+            "Missing required fields show a role=alert summary with links in field order, one Swedish message per field, aria-invalid/aria-describedby and focus on the first invalid field. Activating a summary link, including with Enter, focuses the named control.",
+            "A malformed email and a missing, non-numeric or negative rate each get their own Swedish message. Editing a field removes its message and summary link while other error targets remain available; a fresh submit validates the current values.",
+            "Phone and organization number stay optional and never enter the error set.",
             "The rate field's description invites stating momsstatus in the list or description; the additional select defaults to Ej angivet and is optional, so omission does not block submission or imply a basis."
           ],
           "expected_outcome": "The visitor completes every required staffing detail or learns in Swedish exactly which field blocks the handoff; no draft opens while input is invalid.",
-          "failure_behavior": "The page cannot verify company details beyond shape checks; visitors correct the named fields from the messages.",
-          "recovery": "Read the per-field messages and correct the named inputs; the guidance aside lists what to include."
+          "failure_behavior": "The page cannot verify company details beyond shape checks; invalid input prepares no draft or confirmation.",
+          "recovery": "Read the per-field messages or use the summary links by keyboard or pointer to focus the named inputs, edit them and submit again. Removing one error leaves the other summary targets available; invalid input prepares no draft or confirmation. The guidance aside lists what to include."
         },
         {
           "id": "F5-US2",

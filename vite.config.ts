@@ -78,11 +78,11 @@ export default defineConfig({
   },
   plugins: [react(), emitStaticRoutePages()],
   test: {
-    // A single thread still failed its startup handshake on the Windows verifier.
-    // Use process isolation while keeping startup serialized (earlier forks
-    // failures used two workers).
+    // Reuse the single fork: per-file process startup timed out on the Windows
+    // verifier even with serialized workers. Keep every file in the same run.
     pool: "forks",
     maxWorkers: 1,
+    isolate: false,
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],

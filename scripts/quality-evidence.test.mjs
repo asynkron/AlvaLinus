@@ -6,6 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { normalizeQualityEvidence, observeCheckoutRevision, writeQualityEvidence } from "./quality-evidence.mjs";
 
+// Other suites load this module with real I/O in the reused node worker.
+// Reload it after this file's hoisted mocks so these tests stay in memory.
+vi.hoisted(() => vi.resetModules());
+
 // Preserve execFile's promisified { stdout, stderr } boundary without processes.
 vi.mock("node:child_process", () => {
   const execFile = vi.fn();

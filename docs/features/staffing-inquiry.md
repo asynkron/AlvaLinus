@@ -1,6 +1,6 @@
 # F5: Prepare a company staffing inquiry
 
-Reviewed: 2026-12-28 (draft and optional VAT-basis boundaries). Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2026-12-30 (linked validation recovery and evidence; draft and optional VAT-basis boundaries reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
 
 Companies that need hired help can prepare a staffing inquiry addressed to the
 company. The website cannot establish that an email was sent, delivered or
@@ -31,8 +31,11 @@ The form uses custom Swedish validation instead of native bubbles:
 email without a valid shape, and rejects an offered rate that is missing,
 non-numeric or negative. Missing or invalid fields get per-field Swedish
 error messages associated through `aria-describedby` and `aria-invalid`, an
-`role="alert"` summary, and focus moves to the first invalid field. Correcting
-a field clears its message.
+`role="alert"` summary with links in field order, and focus moves to the first
+invalid field. Each summary link focuses its corresponding control, including
+when activated with Enter. Editing a field removes its message and summary
+link while leaving the other error targets available. Submit again to validate
+the current values; invalid input prepares no draft or confirmation.
 
 A valid submit builds a `mailto:` draft to the configured contact address
 (`linus.svardd@outlook.com`) with the subject "Förfrågan om inhyrning" and
@@ -57,8 +60,9 @@ This cannot retract a draft already opened in external email software.
 Observable checks are locating the nine original form fields in mockup order plus the
 optional momsstatus select, reading the Swedish validation messages for missing
 company details, an invalid email and
-a negative rate, and inspecting the drafted recipient, subject and body after a
-valid submit. The same composition also renders a read-only selectable textarea
+a negative rate, reaching invalid controls through summary links, and inspecting
+the drafted recipient, subject and body after a valid submit. The same
+composition also renders a read-only selectable textarea
 with recipient, subject and labeled body, even when the injected mail opener does
 nothing. Swedish characters and internal newlines are preserved. An actual send
 must be confirmed outside the site. The application authors no staffing-conversion
@@ -100,15 +104,25 @@ runtime boundary: no server, third-party form endpoint, database, secrets,
 authentication or spam-control workflow.
 
 The dedicated page declaration checks the nav link, heading, breadcrumb and
-form presence. The field-order declaration checks labels, required and
-optional attributes, autocomplete hints and the VAT note association. The separate
+form presence. The field-order declaration checks that company precedes
+description, required and optional attributes, company/person autocomplete
+hints, email/phone types and the VAT note association; it does not assert every
+field's order. The separate
 `renders the declared optional momsstatus select after the rate field with registry copy`
 declaration maps to F5-US1 and checks the selector's order, optional attribute,
 empty default and declared options. This case
 also checks that the clarification guidance is visible before submission
-and forms the accessible description of both the rate input and VAT selector. The validation
-declarations check the Swedish messages, focus movement and that no draft is
-opened for invalid input. The mail-draft declaration checks the recipient,
+and forms the accessible description of both the rate input and VAT selector.
+`explains every missing required field in Swedish and focuses the first invalid field`
+checks the seven summary links in order, per-field messages and accessible
+associations, unmarked optional phone/organization controls, focus on the first
+invalid field and every clicked target, and no draft or confirmation for invalid
+input. `supports keyboard summary navigation and removes cleared errors without losing other targets`
+checks Shift+Tab to the description error link and Enter to its control, removal
+of edited description/email links, and continued focus navigation to remaining
+email/company targets without a draft or confirmation. The malformed-email and
+negative-rate declarations retain their specific message and blocked-opener
+checks. The mail-draft declaration checks the recipient,
 subject, labeled body values, the self-send confirmation and the fallback link;
 a separate declaration checks phone and organization dashes in both outputs.
 These existing page cases also inspect the selectable textarea against independent
@@ -118,10 +132,12 @@ both selecting and clearing a basis: after explicit resubmission it checks the
 decoded rate line and selectable draft with the stated basis or its omission.
 The older standalone stated/omitted-basis declarations are absent and are no
 longer mapped. These cases do not launch an email client or prove delivery.
-The helper declaration checks
-the validation function directly, including optional fields staying outside
-the error set. These are in-memory DOM assertions; they do not send email or
-establish responsive layout in a browser. The 2026-11-11 review additionally
+`rejects nonnumeric rate values at the validation boundary` checks only that
+`validateInquiry` returns the declared nonnumeric-rate message for `rate: "abc"`.
+It is technical helper evidence, not a rendered-input or email-handoff check.
+The page declarations are in-memory DOM assertions; none send email or
+establish responsive layout in a browser. These source mappings do not claim
+test execution. The 2026-11-11 review additionally
 maps two stylesheet-level declarations as technical evidence:
 [styles.field-border-contrast.test.ts](../../src/styles.field-border-contrast.test.ts)
 pins the inquiry input and textarea boundary borders at WCAG AA non-text
