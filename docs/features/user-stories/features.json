@@ -645,6 +645,13 @@
             {
               "framework": "vitest",
               "path": "src/components/MeetingDialog.test.tsx",
+              "name": "navigates current summary errors by keyboard and clears edited entries via $mode",
+              "evidence_type": "direct",
+              "supports": "Both meeting preparation actions show current Swedish error links in form order, excluding valid optional phone. Keyboard activation focuses any matching input or message textarea without draft preparation or dialog closure; editing removes that field's link and inline error while other targets remain. The open/close fixture proves in-memory focus and events, not native top-layer containment, rendered focus styling or external email delivery."
+            },
+            {
+              "framework": "vitest",
+              "path": "src/components/MeetingDialog.test.tsx",
               "name": "prepares one complete addressed email, provides identical selectable recovery and never claims delivery via $mode",
               "evidence_type": "direct",
               "supports": "Email and manual preparation expose independently expected recipient, subject and all six values in enabled read-only selectable text with accessible copy/send guidance. Manual preparation makes zero email-launch attempts until explicit opening; repeated or switched preparation is suppressed and thank-you guidance remains conditional."
@@ -702,7 +709,7 @@
             "Boka möte in desktop/mobile navigation opens a native dialog. Required name, email, date, time and message plus optional phone prepare a complete email draft. Förbered mötesförfrågan att kopiera exposes addressed selectable text without opening email or accessing the clipboard; Öppna e-postutkast explicitly opens email. The visitor sends it themselves; preferred time is confirmed by the company. Every edit clears draft feedback; errors preserve input, duplicate preparations are blocked and retry/manual copying remain explicit. Closing and reopening retains input and draft in page memory."
           ],
           "expected_outcome": "A complete addressed selectable draft or a plain-text mail-client handoff with the configured recipient, subject and actual selected options; delivery is not established.",
-          "failure_behavior": "The mail handler may fail to open; the page cannot confirm acceptance or sending. The meeting dialog labels validation errors, focuses the first invalid field, retains values on a synchronous draft-opening failure and provides selectable recovery even when a missing handler cannot be detected.",
+          "failure_behavior": "The mail handler may fail to open; the page cannot confirm acceptance or sending. The meeting dialog labels validation errors, focuses the first invalid field and offers ordered links to every current error, retains values on a synchronous draft-opening failure and provides selectable recovery even when a missing handler cannot be detected.",
           "recovery": "Explicitly prepare valid current input, then manually copy the complete addressed selectable draft into webmail without a mail handler or clipboard permission. No draft persists across reloads. Close the meeting dialog with Escape or its close control; focus returns to the desktop meeting action or mobile menu toggle. Correct input or explicitly retry the email draft/manual copying; no sending receipt is shown."
         },
         {

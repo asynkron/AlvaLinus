@@ -43,7 +43,7 @@ Use Förbered utkast att kopiera to prepare valid current input without opening 
 
 ## Source and evidence
 
-- [MeetingDialog.tsx](../../../../src/components/MeetingDialog.tsx) owns the meeting variant. Its [rendered tests](../../../../src/components/MeetingDialog.test.tsx) cover validation, complete addressed draft/recovery, optional phone, opening failure, explicit retry, repeat-submission suppression, all six edit events and both navigation actions with focus restoration. The structured F3-US1 test references name these declarations. The open/close API fixture does not establish real browser focus containment or actual sending/delivery. Native quality owns execution.
+- [MeetingDialog.tsx](../../../../src/components/MeetingDialog.tsx) owns the meeting variant. Both meeting preparation actions show current Swedish error links in form order, excluding valid optional phone. Keyboard activation focuses any matching input or message textarea without draft preparation or dialog closure; editing removes that field's link and inline error while other targets remain. Its [rendered tests](../../../../src/components/MeetingDialog.test.tsx) cover validation, complete addressed draft/recovery, optional phone, opening failure, explicit retry, repeat-submission suppression, all six edit events and both navigation actions with focus restoration. The structured F3-US1 test references name these declarations. The open/close API fixture does not establish real browser focus containment or actual sending/delivery. Native quality owns execution.
 
 - [src/data/siteContent.ts](../../../../src/data/siteContent.ts)
 - [src/pages/SiteHomePage.tsx](../../../../src/pages/SiteHomePage.tsx)
