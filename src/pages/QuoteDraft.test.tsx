@@ -8,11 +8,17 @@ const calculators = [
   { name: "drainage", path: "/draneringsberakning/", Page: DrainageQuotePage, subject: "Offertförfrågan – husdränering", scope: "40", inclusive: "146 900", exclusive: "117 520", project: "husdränering", measurements: "Längd: 40 löpmeter", large: "Längd: 101 löpmeter" },
 ] as const;
 
-const draftHelp = "Markera och kopiera mottagare, ämne och meddelande till din webmail. Inget skickas eller kopieras automatiskt. Ändrar du uppgifterna behöver du visa utkastet igen.";
+const draftHelp = "Markera och kopiera hela e-postutkastet till din webmail, eller använd fälten för mottagare, ämne och meddelande var för sig. Inget skickas eller kopieras automatiskt. Ändrar du uppgifterna behöver du visa utkastet igen.";
+const draftLabels = ["Hela e-postutkastet", "Mottagare", "Ämne", "Meddelande"];
+
+function expectComplete(subject: string, expectedBody: string) {
+  const field = screen.getByRole("textbox", { name: "Hela e-postutkastet" }) as HTMLTextAreaElement;
+  expect(field.value.replace(/[\u00a0\u202f]/g, " ")).toBe(`Till: linus.svardd@outlook.com\nÄmne: ${subject}\n\n${expectedBody}`);
+}
 
 function prepare() {
   fireEvent.click(screen.getByRole("button", { name: "Visa e-postutkast" }));
-  for (const label of ["Mottagare", "Ämne", "Meddelande"]) {
+  for (const label of draftLabels) {
     expect(screen.getByRole("textbox", { name: label })).toHaveAccessibleDescription(draftHelp);
   }
 }
@@ -32,7 +38,7 @@ it("associates each calculator draft with its own copy guidance", () => {
   const helps = drafts.map(draft => within(draft).getByText(draftHelp));
   expect(new Set(helps.map(help => help.id)).size).toBe(2);
   for (const [index, draft] of drafts.entries()) {
-    for (const label of ["Mottagare", "Ämne", "Meddelande"]) {
+    for (const label of draftLabels) {
       const field = within(draft).getByRole("textbox", { name: label });
       expect(field).toHaveAccessibleDescription(draftHelp);
       expect(document.getElementById(field.getAttribute("aria-describedby") ?? "")).toBe(helps[index]);
@@ -61,8 +67,10 @@ describe.each(calculators)("$name manual email draft", ({ name, path, Page, subj
       prepare();
       expect(screen.getByRole("textbox", { name: "Mottagare" })).toHaveValue("linus.svardd@outlook.com");
       expect(screen.getByRole("textbox", { name: "Ämne" })).toHaveValue(subject);
-      expect(body()).toBe(`Hej! Jag önskar en offert för ${project}.\n\n${measurements}\nPreliminär summa: ${total} kr (${mode}).\nOmfattning behöver bekräftas.\n\nProjekt / plats / kontaktuppgifter:\n${notes}`);
-      for (const label of ["Mottagare", "Ämne", "Meddelande"]) {
+      const expected = `Hej! Jag önskar en offert för ${project}.\n\n${measurements}\nPreliminär summa: ${total} kr (${mode}).\nOmfattning behöver bekräftas.\n\nProjekt / plats / kontaktuppgifter:\n${notes}`;
+      expect(body()).toBe(expected);
+      expectComplete(subject, expected);
+      for (const label of draftLabels) {
         const field = screen.getByRole("textbox", { name: label });
         expect(field).toHaveAttribute("readonly");
         expect(field).toBeEnabled();
@@ -98,7 +106,9 @@ describe.each(calculators)("$name manual email draft", ({ name, path, Page, subj
       prepare();
       expect(screen.getByRole("textbox", { name: "Meddelande" })).toBeVisible();
       change();
-      expect(screen.queryByRole("textbox", { name: "Meddelande" })).not.toBeInTheDocument();
+      for (const label of draftLabels) {
+        expect(screen.queryByRole("textbox", { name: label })).not.toBeInTheDocument();
+      }
       expect(screen.getByRole("button", { name: "Visa e-postutkast" })).toHaveAttribute("aria-expanded", "false");
     }
     expect(screen.getByRole("button", { name: "Visa e-postutkast" })).toBeDisabled();
@@ -122,12 +132,15 @@ describe.each(calculators)("$name manual email draft", ({ name, path, Page, subj
     const expected = `Hej! Jag önskar en individuell offert för ${project}.\n\n${large}\n\nProjekt / plats / kontaktuppgifter:\n${notes}`;
     prepare();
     expect(body()).toBe(expected);
+    expectComplete(subject, expected);
     expect(screen.getByRole("button", { name: "Skriv ut / spara som PDF" })).toBeDisabled();
     for (const mode of ["Exkl. moms", "Inkl. moms"]) {
       fireEvent.click(screen.getByRole("radio", { name: mode }));
       expect(screen.queryByRole("textbox", { name: "Meddelande" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("textbox", { name: "Hela e-postutkastet" })).not.toBeInTheDocument();
       prepare();
       expect(body()).toBe(expected);
+      expectComplete(subject, expected);
     }
     fireEvent.change(quantity, { target: { value: scope } });
     expect(screen.queryByRole("textbox", { name: "Meddelande" })).not.toBeInTheDocument();

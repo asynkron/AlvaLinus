@@ -17,7 +17,7 @@ As a project visitor, I want to hand my measurements and the preliminary total t
 2. Select "Begär offert på underlaget".
 3. Review and send the prepared draft in the own email program.
 4. Read "Öppnar ditt e-postprogram. Inget skickas automatiskt." beside the control.
-5. Alternatively select "Visa e-postutkast" and manually copy the labeled recipient, subject and complete message into webmail; preparation does not open mail, copy content or publish a link.
+5. Alternatively select "Visa e-postutkast" and manually copy Hela e-postutkastet (Till, Ämne and the complete body) in one selection, or the separately labeled recipient, subject and complete message into webmail; preparation does not open mail, copy content or publish a link.
 
 ## Variants
 
@@ -36,7 +36,7 @@ The mail handler may fail to open; the page cannot confirm acceptance or sending
 
 ## Source and evidence
 
-- vitest, [src/pages/QuoteDraft.test.tsx](../../../../src/pages/QuoteDraft.test.tsx), declaration `associates each calculator draft with its own copy guidance` (direct): Two rendered calculator drafts reference their own help without sharing identities. The existing parameterized preparation helper checks all three named fields' accessible descriptions on initial preparation, edits, invalid recovery and scope-only drafts. This is in-memory DOM coverage, not a screen-reader execution or compliance verdict.
+- vitest, [src/pages/QuoteDraft.test.tsx](../../../../src/pages/QuoteDraft.test.tsx), declaration `associates each calculator draft with its own copy guidance` (direct): Two rendered calculator drafts reference their own help without sharing identities. The existing parameterized preparation helper checks all four named fields' accessible descriptions on initial preparation, edits, invalid recovery and scope-only drafts. This is in-memory DOM coverage, not a screen-reader execution or compliance verdict.
 - vitest, [src/pages/QuoteDraft.test.tsx](../../../../src/pages/QuoteDraft.test.tsx), declarations `explicitly prepares the complete selectable addressed estimate with literal multiline notes`, `discards drafts on every relevant edit, return, reset and invalidation without copying or publishing`, and `prepares only current scope above 100 and requires preparation after price-free VAT edits` (direct): Both calculator pages, independent complete decoded expectations and amounts, read-only accessible fields without clipboard, edit-away-and-back, asphalt, notes, VAT, reset, invalid recovery and scope-only drafts. Existing share race and math declarations remain their owners.
 - vitest, [src/components/QuoteResultAside.test.tsx](../../../../src/components/QuoteResultAside.test.tsx), declaration `keeps draft preparation independent of a pending share attempt` (direct): Preparing a manual draft retains the current shared link and lets the controlled pending clipboard operation announce its result without discarding the prepared fields.
 

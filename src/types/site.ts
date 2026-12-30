@@ -132,6 +132,7 @@ export type SiteQuoteShared = {
   readonly draftLabel: string;
   readonly draftHelp: string;
   readonly draftRecipientLabel: string;
+  readonly draftCompleteLabel: string;
   readonly draftSubjectLabel: string;
   readonly draftBodyLabel: string;
   readonly printLabel: string;

@@ -1401,11 +1401,11 @@
           "Individual quote contact for finite positive measurements above 100; no estimate",
           "Current-input share link and registry-owned Swedish role=status confirmation or manual-copy fallback",
           "Discarded share feedback after inputs change; obsolete clipboard completion ignored",
-          "Explicitly prepared selectable recipient, subject and complete current email body; discarded after every relevant edit"
+          "Explicitly prepared complete addressed text (Till, Ämne and full body) in one selectable field, alongside separate recipient, subject and body; discarded after every relevant edit"
         ],
         "current_limitations": "Totals are client-side preliminary estimates with selectable VAT; above 100 contact is scope-only. Mailto requires a configured handler; explicit selectable email fields support manual webmail recovery without a clipboard API. No draft persistence, sending service or delivery assurance. Browser print remains an external handoff.",
         "failure_behavior": "Invalid measurements replace the total with a Swedish role=alert message, mark the input and disable the email and print controls; a missing or incompatible mail client can prevent handoff without a site error receipt. Invalid input also disables sharing. Clipboard rejection or unavailability leaves a manually copyable link with Swedish fallback feedback; obsolete completions cannot restore discarded status. Invalid input also disables manual draft preparation; prepared text never retains an invalid or stale estimate.",
-        "recovery": "Correct measurements or reset the example; explicitly prepare the current selectable recipient, subject and body for manual copying into webmail. Edits, changed-value reset and invalidation discard prepared fields; returning to old values requires fresh preparation. Explicitly share again after changes and manually copy the displayed current link if clipboard copying fails.",
+        "recovery": "Correct measurements or reset the example; explicitly prepare the current complete addressed text for one manual selection/copy into webmail, or copy the separate recipient, subject and body fields. Edits, changed-value reset and invalidation discard prepared fields; returning to old values requires fresh preparation. Explicitly share again after changes and manually copy the displayed current link if clipboard copying fails.",
         "runtime_owners": [
           "src/pages/QuotePage.tsx",
           "src/pages/DrainageQuotePage.tsx",
@@ -2184,28 +2184,28 @@
               "path": "src/pages/QuoteDraft.test.tsx",
               "name": "associates each calculator draft with its own copy guidance",
               "evidence_type": "direct",
-              "supports": "Two rendered calculator drafts reference their own copy/send help; existing parameterized preparation checks all three named fields' accessible descriptions, including after edits, invalid recovery and scope-only drafts. In-memory DOM coverage does not establish screen-reader execution or compliance."
+              "supports": "Two rendered calculator drafts reference their own copy/send help; existing parameterized preparation checks all four named fields' accessible descriptions, including after edits, invalid recovery and scope-only drafts. In-memory DOM coverage does not establish screen-reader execution or compliance."
             },
             {
               "framework": "vitest",
               "path": "src/pages/QuoteDraft.test.tsx",
               "name": "explicitly prepares the complete selectable addressed estimate with literal multiline notes",
               "evidence_type": "direct",
-              "supports": "Both calculator pages: explicit current selectable addressed text, independent estimates and literal multiline notes, actual edit/reset/invalidation wiring, and price-free scope recovery without publishing or clipboard requirements."
+              "supports": "Both calculator pages: explicit current selectable addressed text in one field and separate fields, independent estimates and literal multiline notes, actual edit/reset/invalidation wiring, and price-free scope recovery without publishing or clipboard requirements."
             },
             {
               "framework": "vitest",
               "path": "src/pages/QuoteDraft.test.tsx",
               "name": "discards drafts on every relevant edit, return, reset and invalidation without copying or publishing",
               "evidence_type": "direct",
-              "supports": "Both calculator pages: explicit current selectable addressed text, independent estimates and literal multiline notes, actual edit/reset/invalidation wiring, and price-free scope recovery without publishing or clipboard requirements."
+              "supports": "Both calculator pages: explicit current selectable addressed text in one field and separate fields, independent estimates and literal multiline notes, actual edit/reset/invalidation wiring, and price-free scope recovery without publishing or clipboard requirements."
             },
             {
               "framework": "vitest",
               "path": "src/pages/QuoteDraft.test.tsx",
               "name": "prepares only current scope above 100 and requires preparation after price-free VAT edits",
               "evidence_type": "direct",
-              "supports": "Both calculator pages: explicit current selectable addressed text, independent estimates and literal multiline notes, actual edit/reset/invalidation wiring, and price-free scope recovery without publishing or clipboard requirements."
+              "supports": "Both calculator pages: explicit current selectable addressed text in one field and separate fields, independent estimates and literal multiline notes, actual edit/reset/invalidation wiring, and price-free scope recovery without publishing or clipboard requirements."
             }
           ],
           "entry_point_refs": [],
