@@ -37,6 +37,7 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
   const [draft, setDraft] = useState<Draft | null>(null);
   const [handoffAttempted, setHandoffAttempted] = useState(false);
   const [handoffFailed, setHandoffFailed] = useState(false);
+  const invalidFields = fields.filter(({ key }) => errors[key]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -121,7 +122,21 @@ export function MeetingDialog({ open, onClose, content, recipient, openDraft = o
       <p id="meeting-intro">{content.intro}</p>
       <p id="meeting-delivery">{content.delivery.replace("{recipient}", recipient)}</p>
       <form aria-label={content.title} noValidate onSubmit={submit}>
-        {Object.values(errors).some(Boolean) ? <p role="alert" className="meeting-error">{content.errorSummary}</p> : null}
+        {invalidFields.length > 0 ? (
+          <div role="alert" className="meeting-error meeting-error-summary">
+            <p>{content.errorSummary}</p>
+            <ul>
+              {invalidFields.map(({ key }) => (
+                <li key={key}>
+                  <a href={`#meeting-${key}`} onClick={(event) => {
+                    event.preventDefault();
+                    dialogRef.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#meeting-${key}`)?.focus();
+                  }}>{errors[key]}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div className="meeting-fields">
           {fields.map((field) => {
             const { key } = field;

@@ -72,9 +72,6 @@ describe("Meeting request", () => {
       expect(screen.getByLabelText(label, { exact: true })).toBeRequired();
       expect(screen.getByLabelText(label, { exact: true })).toHaveAttribute("aria-invalid", "true");
     }
-    for (const error of ["Ange ditt namn.", "Ange din e-postadress.", "Välj önskat datum.", "Välj önskad tid.", "Berätta vad du har tänkt."]) {
-      expect(screen.getByText(error)).toBeInTheDocument();
-    }
     expect(screen.getByLabelText("Telefon (valfritt)")).not.toBeRequired();
     fillValid();
     fireEvent.change(screen.getByLabelText("Namn", { exact: true }), { target: { value: "   " } });
@@ -87,6 +84,43 @@ describe("Meeting request", () => {
     expect(screen.getByLabelText("E-post", { exact: true })).toHaveAccessibleDescription("Ange en giltig e-postadress, till exempel namn@foretag.se.");
     expect(openDraft).not.toHaveBeenCalled();
     expect(screen.queryByLabelText("Mötesförfrågan att kopiera")).not.toBeInTheDocument();
+  });
+
+  it.each(preparationActions)("navigates current summary errors by keyboard and clears edited entries via $mode", async ({ prepare }) => {
+    const user = userEvent.setup();
+    const openDraft = renderMeeting();
+    prepare();
+    const summary = screen.getByRole("alert");
+    expect(summary).toHaveTextContent(text.errorSummary);
+    const expected = [
+      ["Namn", "Ange ditt namn."],
+      ["E-post", "Ange din e-postadress."],
+      ["Önskat datum", "Välj önskat datum."],
+      ["Önskad tid", "Välj önskad tid."],
+      ["Vad har du tänkt?", "Berätta vad du har tänkt."],
+    ] as const;
+    expect(within(summary).getAllByRole("link").map(link => link.textContent)).toEqual(expected.map(([, error]) => error));
+    // First-invalid focus remains on Namn; Shift+Tab reaches the final summary link.
+    for (const [, error] of [...expected].reverse()) {
+      await user.tab({ shift: true });
+      expect(within(summary).getByRole("link", { name: error })).toHaveFocus();
+    }
+    for (const [label, error] of expected) {
+      const link = within(summary).getByRole("link", { name: error });
+      link.focus();
+      await user.keyboard("{Enter}");
+      expect(screen.getByLabelText(label, { exact: true })).toHaveFocus();
+      expect(screen.getByLabelText(label, { exact: true })).toHaveAccessibleDescription(error);
+    }
+    fireEvent.change(screen.getByLabelText("Namn", { exact: true }), { target: { value: "Anna" } });
+    expect(within(summary).queryByRole("link", { name: "Ange ditt namn." })).not.toBeInTheDocument();
+    expect(screen.queryByText("Ange ditt namn.")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Namn", { exact: true })).not.toHaveAttribute("aria-invalid");
+    await user.click(within(summary).getByRole("link", { name: "Berätta vad du har tänkt." }));
+    expect(screen.getByLabelText("Vad har du tänkt?", { exact: true })).toHaveFocus();
+    expect(screen.getByRole("dialog", { name: "Boka möte" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Mötesförfrågan att kopiera")).not.toBeInTheDocument();
+    expect(openDraft).not.toHaveBeenCalled();
   });
 
   it.each(preparationActions)("prepares one complete addressed email, provides identical selectable recovery and never claims delivery via $mode", ({ prepare }) => {

@@ -55,7 +55,12 @@ Shared desktop and mobile Boka möte actions open the native
 [MeetingDialog](../../src/components/MeetingDialog.tsx) without adding a route.
 It collects required Namn, E-post, Önskat datum, Önskad tid and Vad har du tänkt?,
 plus Telefon (valfritt). Inline Swedish errors identify invalid fields and focus
-the first one. The dialog initially focuses Namn, uses native modal keyboard
+the first one. Both preparation actions also show current error links in form
+order (fk385). Keyboard activation focuses the matching control, including the
+message textarea, without preparing a draft or closing the dialog. Editing
+removes that field's entry while other targets remain available. Links use
+underlines and the dialog's visible focus outline.
+The dialog initially focuses Namn, uses native modal keyboard
 containment and Escape cancellation, and restores focus to the desktop action
 or mobile menu toggle on close. Form values remain in page memory on close.
 
@@ -79,7 +84,9 @@ remain unavailable without a separate delivery-service decision, as recorded
 in ADR 0006. No service or persistent personal-data storage is introduced.
 
 [MeetingDialog.test.tsx](../../src/components/MeetingDialog.test.tsx) covers
-validation, independently expected draft content, optional phone, opening
+validation, ordered current-error links, keyboard reachability and activation,
+inline descriptions and remaining focus targets after an edit, independently
+expected draft content, optional phone, opening
 failure, retry, copy-only preparation, repeated submission, every field edit
 including edit-and-restore, close/reopen retention and both menu entry
 points with focus restoration/native cancel events. Its dialog API fixture
