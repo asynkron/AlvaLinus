@@ -8,6 +8,12 @@ in full; its selection history and older receipts remain in Git at
 retired below. Source delivery, effective closure, native acceptance,
 publication and real operation remain separate facts.
 
+Post-merge reconciliation: **2026-12-30 03:29 UTC**. The prepared candidate
+now includes main through `df31192d49e1d710c083064b15c1e2a30ed2e26c`
+(merged into this branch as `6c85cca`). Fresh owning reads below reconcile
+fk382's delivery and preserve the two selected follow-up owners. Earlier
+selection observations remain dated; they do not accept this newer candidate.
+
 ## Where we are
 
 AlvaLinus is the static Swedish Svärd Entreprenad React/TypeScript/Vite site.
@@ -90,11 +96,13 @@ deployment. Older unrelated Done inventories remain historical in Git.
 | [fk339](https://app.faktorial.ai/projects/alvalinus/tasks/fk339) | `956fd5a` / #197 | Meeting dialog, validation, draft recovery and navigation focus restoration. Preserve these while extending error navigation. |
 | [fk359](https://app.faktorial.ai/projects/alvalinus/tasks/fk359) | `a8d3d1b` / #202 | Copy-only meeting preparation. Preserve validation, explicit handoff and every-edit invalidation. |
 
-**Unresolved owner:** [fk382](https://app.faktorial.ai/projects/alvalinus/tasks/fk382)
-remains open/waiting in Build at the **00:03:23 UTC** owning read. It owns desktop
-Tjänster Escape dismissal and focus return, with PR #209. Its retained native
-quality was canceled before acceptance and a retry is recorded; a Build commit
-does not establish delivery. Do not duplicate its scope or mark it fixed here.
+**Delivered since the original assessment:**
+[fk382](https://app.faktorial.ai/projects/alvalinus/tasks/fk382) is closed/done
+at the **03:29:39 UTC** owning read, with merge receipt `df31192` / PR #209,
+now included in this candidate. Retire the desktop Tjänster Escape dismissal
+and focus-return gap without replacement scope. The earlier 00:03 read showed
+unresolved work; the current owning state and merged source supersede that
+disposition. Provider PR state and deployed browser behavior remain unobserved.
 
 ## What works well
 
@@ -143,6 +151,10 @@ Exactly two next-step issues were created through the owning API on
 **December 30 at 00:07:40 and 00:08:07 UTC**, then independently read back at
 **00:08:08 UTC**, both open with matching titles, scope and labels
 `priority: medium`, `size:medium`:
+
+Fresh owning reads at **03:29:39 UTC** confirm both fk384 and fk385 remain
+open/waiting. Their implementation commits are not included in this candidate;
+retain these owners and do not describe either extension as delivered.
 
 1. **Prepare calculator email recovery as one selectable addressed draft —
    [fk384](https://app.faktorial.ai/projects/alvalinus/tasks/fk384).**
