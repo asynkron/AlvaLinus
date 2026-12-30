@@ -107,6 +107,11 @@ function Header({ currentPath = "/", chrome, meeting, recipient }: {
 }) {
   const { brand } = chrome;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesHovered, setServicesHovered] = useState(false);
+  const [servicesFocused, setServicesFocused] = useState(false);
+  const [servicesDismissed, setServicesDismissed] = useState(false);
+  const servicesTriggerRef = useRef<HTMLAnchorElement>(null);
+  const servicesOpen = (servicesHovered || servicesFocused) && !servicesDismissed;
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const meetingTriggerRef = useRef<HTMLButtonElement>(null);
   const [meetingOpen, setMeetingOpen] = useState(false);
@@ -140,22 +145,53 @@ function Header({ currentPath = "/", chrome, meeting, recipient }: {
               if (route.kind === "services") {
                 return (
                   <Fragment key={route.href}>
-                    <div className="group relative">
+                    <div
+                      className="relative"
+                      onMouseEnter={() => {
+                        setServicesHovered(true);
+                        setServicesDismissed(false);
+                      }}
+                      onMouseLeave={() => setServicesHovered(false)}
+                      onFocus={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) {
+                          setServicesFocused(true);
+                          setServicesDismissed(false);
+                        }
+                      }}
+                      onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) setServicesFocused(false);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Escape" || !servicesOpen) return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        // Internal focus return must not count as a fresh entry.
+                        setServicesDismissed(true);
+                        servicesTriggerRef.current?.focus();
+                      }}
+                    >
                       <a
+                        ref={servicesTriggerRef}
                         className={`inline-flex items-center gap-1 py-2 ${
                           servicesActive ? "text-primary-onDark" : "text-background/75 transition-colors hover:text-primary-onDark"
                         }`}
                         aria-current={isActive ? "page" : undefined}
                         aria-haspopup="true"
+                        aria-expanded={servicesOpen}
+                        aria-controls="desktop-services"
                         href={route.href}
                       >
                         {route.label}
                         <ChevronDown
-                          className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180"
+                          className={`h-4 w-4 transition-transform ${servicesOpen ? "rotate-180" : ""}`}
                           aria-hidden="true"
                         />
                       </a>
-                      <div className="invisible absolute left-1/2 top-full z-40 w-56 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      <div
+                        id="desktop-services"
+                        hidden={!servicesOpen}
+                        className="absolute left-1/2 top-full z-40 w-56 -translate-x-1/2 pt-3"
+                      >
                         <div className="overflow-hidden rounded-lg border bg-card py-1 text-foreground shadow-soft">
                           {SERVICE_NAV.map((service) => {
                             const serviceActive = normalizePath(service.href) === active;
