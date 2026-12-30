@@ -76,7 +76,8 @@ print and share actions. Reset restores each page's defaults and clears notes.
 ## Selectable email recovery
 
 On either calculator, Visa e-postutkast explicitly reveals native read-only,
-selectable Mottagare, Ämne and Meddelande fields. The complete decoded body
+selectable Hela e-postutkastet containing Till, Ämne and the complete body in one
+field, alongside separate Mottagare, Ämne and Meddelande fields. The decoded body
 comes from the same composed mailto URL as the existing email action, preserving
 Swedish characters, literal special characters and multiline project notes.
 No mail handler or clipboard permission is needed to prepare and manually copy
@@ -101,7 +102,7 @@ Draft fields and their preparation control are hidden from browser print output.
 [QuoteDraft.test.tsx](../../src/pages/QuoteDraft.test.tsx) maps independent full
 recipient, subject and body expectations, inclusive/exclusive examples, literal
 multiline notes, actual edit/reset/invalidation wiring and scope-only recovery
-on both calculators. Every preparation checks all three accessible descriptions;
+on both calculators. Every preparation checks all four accessible descriptions;
 `associates each calculator draft with its own copy guidance` checks that two
 rendered drafts reference their own help. These in-memory declarations are not
 execution receipts.
@@ -186,11 +187,9 @@ A calculation persists only through its share URL. Soil, depth and access
 still require assessment by the company. The site cannot confirm email
 delivery, a real printout or a binding price. After editing, visitors must
 explicitly create a new share link; clipboard restrictions can require manual copying.
-Manual webmail recovery requires copying three fields and sending in another tool;
+Manual webmail recovery offers one complete addressed text or separate fields and requires sending in another tool;
 editing the calculator discards its prepared draft and cannot retract an external draft.
 
 ## Roadmap
 
-- Fix: reduce the three-field copying needed for manual webmail recovery,
-  while keeping the complete addressed draft selectable without clipboard permission.
 - Add calculator choices when the company defines further project types.

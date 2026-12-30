@@ -78,13 +78,17 @@ function QuoteDraftControls({ shared, valid, email }: Pick<QuoteResultAsideProps
   const helpId = `${id}-help`;
   // Decode the very same composition handed to the mail client, including literal notes.
   const mail = valid && prepared ? new URL(email) : null;
+  const recipient = mail ? decodeURIComponent(mail.pathname) : "";
+  const subject = mail?.searchParams.get("subject") ?? "";
+  const body = mail?.searchParams.get("body") ?? "";
   return <div className="quote-draft-controls">
     <button type="button" className="quote-draft-button" disabled={!valid} aria-expanded={prepared} aria-controls={id} onClick={() => setPrepared(true)}>{shared.draftLabel}</button>
     <section id={id} aria-label={shared.draftLabel} hidden={!mail}>{mail ? <>
       <p id={helpId} className="quote-help">{shared.draftHelp}</p>
-      <label className="quote-field"><span>{shared.draftRecipientLabel}</span><textarea aria-describedby={helpId} readOnly rows={2} value={decodeURIComponent(mail.pathname)} /></label>
-      <label className="quote-field"><span>{shared.draftSubjectLabel}</span><textarea aria-describedby={helpId} readOnly rows={2} value={mail.searchParams.get("subject") ?? ""} /></label>
-      <label className="quote-field"><span>{shared.draftBodyLabel}</span><textarea aria-describedby={helpId} readOnly rows={12} value={mail.searchParams.get("body") ?? ""} /></label>
+      <label className="quote-field"><span>{shared.draftCompleteLabel}</span><textarea aria-describedby={helpId} readOnly rows={14} value={`Till: ${recipient}\nÄmne: ${subject}\n\n${body}`} /></label>
+      <label className="quote-field"><span>{shared.draftRecipientLabel}</span><textarea aria-describedby={helpId} readOnly rows={2} value={recipient} /></label>
+      <label className="quote-field"><span>{shared.draftSubjectLabel}</span><textarea aria-describedby={helpId} readOnly rows={2} value={subject} /></label>
+      <label className="quote-field"><span>{shared.draftBodyLabel}</span><textarea aria-describedby={helpId} readOnly rows={12} value={body} /></label>
     </> : null}</section>
   </div>;
 }
