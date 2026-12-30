@@ -8,4 +8,10 @@ Leave native activation and Tab navigation intact.
 Regression coverage should exercise focus and visible open state at the rendered
 component boundary, including the next Escape that dismisses the parent.
 
-Source: fk355, Kalkyler inside desktop and mobile header navigation.
+For hover/focus navigation overlays, dismissal must override both inputs while
+focus returns inside the group. Reopen only on a fresh pointer or focus entry,
+and hide dismissed links from native keyboard navigation. Do not let CSS
+hover/focus selectors immediately undo Escape.
+
+Source: fk355, Kalkyler inside desktop and mobile header navigation; fk382,
+desktop Tjänster hover/focus submenu.
