@@ -1,5 +1,21 @@
 # Feature catalog
 
+2026-12-30 validation-evidence reconciliation: the six feature documents and
+inventory still match the twelve typed routes, five services and route renderer.
+F4 remains a surface supporting F1, F2, F3, F5 and F6; all capabilities remain
+`ui`, with no backend ports or product background components. Existing concrete
+limitations and bounded roadmaps remain applicable.
+
+F5-US1 now describes ordered validation-summary links, keyboard activation and
+removal of edited errors while remaining targets stay usable. Its required-field
+and keyboard-summary DOM declarations map those facets; the current nonnumeric
+rate helper maps only its message as technical evidence. The absent predecessor
+is no longer mapped. Field-order evidence is limited to the asserted relative
+order and control attributes. Only the F5 validation boundary is re-dated;
+earlier review notes below retain their historical scope. This is source review,
+not test execution or browser/email-handler acceptance. Native quality and
+independent manifest-integrity validation remain required.
+
 2026-12-29 contact-channel reconciliation: home, `/kontakt/` and the shared
 footer expose both linus.svardd@outlook.com and 070-214 67 83 through native
 email and telephone links. F3/F4 summaries and structured records now agree
@@ -80,7 +96,7 @@ is the authority for visible sections.
 | `/dranering/` | [F1-US5](user-stories/F1/F1-US5.md) | Hero; drainage summary and dedicated moisture-protection paragraph; tags; suitability aside; process; calculator link band to [F6](quote-calculators.md); inquiry band; footer. |
 | `/tradgardsplanering/` | [F1-US6](user-stories/F1/F1-US6.md) | Hero; levels/surfaces/planting summary and tags; suitability aside; process; inquiry band; footer. |
 | `/om-oss/` | [F2-US1](user-stories/F2/F2-US1.md) | Hero and breadcrumb; company paragraphs; contact link band; footer. |
-| `/inhyrning/` | [F5-US1](user-stories/F5/F5-US1.md), [F5-US2](user-stories/F5/F5-US2.md) | Hero and breadcrumb; staffing inquiry form with Swedish validation, VAT note, optional momsstatus select and mail-draft handoff carrying a stated basis beside the rate while omission preserves the declared body; selectable addressed draft and reopen link after valid submit, discarded on edits; guidance aside; footer. |
+| `/inhyrning/` | [F5-US1](user-stories/F5/F5-US1.md), [F5-US2](user-stories/F5/F5-US2.md) | Hero and breadcrumb; staffing inquiry form with Swedish validation and ordered summary links to invalid controls, including keyboard activation; editing a field removes its error while other targets remain; VAT note, optional momsstatus select and mail-draft handoff carrying a stated basis beside the rate while omission preserves the declared body; selectable addressed draft and reopen link after valid submit, discarded on edits; guidance aside; footer. |
 | `/kontakt/` | [F3-US1](user-stories/F3/F3-US1.md), [F3-US2](user-stories/F3/F3-US2.md) | Hero; quote/site-visit prompt; email and telephone links; native form; footer. |
 | `/offertberakning/` | [F6-US1](user-stories/F6/F6-US1.md), [F6-US2](user-stories/F6/F6-US2.md), [F6-US3](user-stories/F6/F6-US3.md), [F6-US4](user-stories/F6/F6-US4.md), [F6-US5](user-stories/F6/F6-US5.md); [F4-US1](user-stories/F4/F4-US1.md) | Hero; breadcrumb; calculator choice (`#uppfart` selects the driveway calculator) with preliminary total, share link carrying the measurements and any written note, email handoff and print; footer. |
 | `/draneringsberakning/` | [F6-US1](user-stories/F6/F6-US1.md), [F6-US2](user-stories/F6/F6-US2.md), [F6-US3](user-stories/F6/F6-US3.md), [F6-US4](user-stories/F6/F6-US4.md), [F6-US5](user-stories/F6/F6-US5.md); [F4-US1](user-stories/F4/F4-US1.md) | Hero; breadcrumb; drainage length calculator with preliminary total, share link carrying the measurements and any written note, email handoff and print; footer. |
