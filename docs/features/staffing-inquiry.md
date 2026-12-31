@@ -1,6 +1,6 @@
 # F5: Prepare a company staffing inquiry
 
-Reviewed: 2026-12-30 (linked validation recovery and evidence; draft and optional VAT-basis boundaries reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2027-01-01 (optional VAT guidance/evidence and handoff roadmap; linked validation recovery reviewed 2026-12-30; draft boundary reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
 
 Companies that need hired help can prepare a staffing inquiry addressed to the
 company. The website cannot establish that an email was sent, delivered or
@@ -181,6 +181,10 @@ never assumes or confirms a stated basis.
 
 ## Roadmap
 
+- Fix: reduce the manual transfer needed to copy the addressed staffing draft into
+  webmail, keeping complete selectable text without clipboard permission. Preserve
+  the optional VAT basis and its clarification guidance; copying must not infer
+  a basis or imply that the inquiry was sent.
 - Expand: assess a staffing-specific receipt and follow-up workflow, including spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.

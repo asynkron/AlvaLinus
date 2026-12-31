@@ -2,7 +2,7 @@
 
 Feature: [F5 — Prepare a company staffing inquiry](../../staffing-inquiry.md)  
 Status: current  
-Reviewed: 2026-12-30 (validation recovery and evidence)
+Reviewed: 2027-01-01 (optional VAT guidance and evidence; validation recovery reviewed 2026-12-30)
 
 As a company representative, I want to enter company details, needed help, offered hourly rate, duration and a description in the staffing inquiry form so the company receives a useful basis to reply.
 
@@ -26,7 +26,7 @@ As a company representative, I want to enter company details, needed help, offer
 - An email without a valid shape gets "Ange en giltig e-postadress, till exempel namn@foretag.se.". Editing a field removes its message and summary link while other error targets remain available; a fresh submit validates the current values.
 - A negative, non-numeric or missing rate gets its own Swedish message; the rate input carries min="0" and the VAT note as its description.
 - Phone and organization number stay optional and never enter the error set.
-- The additional momsstatus select follows the rate field, defaults to Ej angivet and is optional. The rate hint invites stating the basis in the list or description; leaving it unspecified does not block submission or imply a basis.
+- The additional momsstatus select follows the rate field, defaults to Ej angivet and is optional. The rate hint invites stating the basis in the list or description and visibly explains before submission that the recipient needs to clarify whether VAT is included when Ej angivet is retained. The hint is the accessible description of both the rate input and VAT selector; leaving the basis unspecified does not block submission or imply a basis.
 
 ## Expected outcome
 
@@ -44,7 +44,7 @@ The page cannot verify company details beyond shape checks. Read the per-field m
 - [src/styles.field-border-contrast.test.ts](../../../../src/styles.field-border-contrast.test.ts)
 
 - vitest, [src/pages/InquiryPage.test.tsx](../../../../src/pages/InquiryPage.test.tsx), declaration `collects the nine fields in mockup order with required and optional marks` (direct): Checks that company precedes description, required/optional attributes, company/person autocomplete hints, email/phone types, the rate minimum, the VAT note association, the guidance aside and the handoff note. Does not establish every field's order or visual layout.
-- vitest, [src/pages/InquiryPage.test.tsx](../../../../src/pages/InquiryPage.test.tsx), declaration `renders the declared optional momsstatus select after the rate field with registry copy` (direct): Checks that the additional select follows the rate field, is not required, defaults to the empty value and offers the registry-declared empty option and VAT bases. Does not establish visual layout or verify the visitor's stated basis.
+- vitest, [src/pages/InquiryPage.test.tsx](../../../../src/pages/InquiryPage.test.tsx), declaration `renders the declared optional momsstatus select after the rate field with registry copy` (direct): Checks that the additional select follows the rate field, is not required, defaults to the empty value and offers the registry-declared empty option and VAT bases. Independently checks the visible pre-submit Ej angivet clarification and its accessible association with both the rate input and VAT selector. Does not establish visual layout or verify the visitor's stated basis.
 - vitest, [src/pages/InquiryPage.test.tsx](../../../../src/pages/InquiryPage.test.tsx), declaration `explains every missing required field in Swedish and focuses the first invalid field` (direct): Checks the seven summary links in field order, per-field Swedish messages, aria-invalid/aria-describedby wiring, optional phone/organization controls staying unmarked, focus on the first invalid control and every clicked link's target, and no draft or confirmation for invalid input.
 - vitest, [src/pages/InquiryPage.test.tsx](../../../../src/pages/InquiryPage.test.tsx), declaration `supports keyboard summary navigation and removes cleared errors without losing other targets` (direct): Checks Shift+Tab to the description error link, Enter focusing its control, removal of edited description/email links and description aria-invalid, remaining email/company focus targets and five remaining links after those edits, with no draft or confirmation. In-memory DOM interaction does not establish a full browser or assistive-technology flow.
 - vitest, [src/pages/InquiryPage.test.tsx](../../../../src/pages/InquiryPage.test.tsx), declarations `explains an invalid email address and clears the error when the address is corrected` and `rejects a negative offered hourly rate with a Swedish message` (direct): Check the specific Swedish messages and that no draft opens for invalid input.

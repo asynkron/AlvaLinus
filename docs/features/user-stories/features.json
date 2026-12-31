@@ -1230,7 +1230,7 @@
               "path": "src/pages/InquiryPage.test.tsx",
               "name": "renders the declared optional momsstatus select after the rate field with registry copy",
               "evidence_type": "direct",
-              "supports": "Checks that the additional select follows the rate field, is not required, defaults to the empty value and offers the registry-declared empty option and VAT bases. Does not establish visual layout or verify the visitor's stated basis."
+              "supports": "Checks that the additional select follows the rate field, is not required, defaults to the empty value and offers the registry-declared empty option and VAT bases. Independently checks the visible pre-submit Ej angivet clarification and its accessible association with both the rate input and VAT selector. Does not establish visual layout or verify the visitor's stated basis."
             },
             {
               "framework": "vitest",
@@ -1292,7 +1292,7 @@
             "Missing required fields show a role=alert summary with links in field order, one Swedish message per field, aria-invalid/aria-describedby and focus on the first invalid field. Activating a summary link, including with Enter, focuses the named control.",
             "A malformed email and a missing, non-numeric or negative rate each get their own Swedish message. Editing a field removes its message and summary link while other error targets remain available; a fresh submit validates the current values.",
             "Phone and organization number stay optional and never enter the error set.",
-            "The rate field's description invites stating momsstatus in the list or description; the additional select defaults to Ej angivet and is optional, so omission does not block submission or imply a basis."
+            "The additional momsstatus select follows the rate field, defaults to Ej angivet and is optional. The rate hint invites stating the basis in the list or description and visibly explains before submission that the recipient needs to clarify whether VAT is included when Ej angivet is retained. The hint is the accessible description of both the rate input and VAT selector; leaving the basis unspecified does not block submission or imply a basis."
           ],
           "expected_outcome": "The visitor completes every required staffing detail or learns in Swedish exactly which field blocks the handoff; no draft opens while input is invalid.",
           "failure_behavior": "The page cannot verify company details beyond shape checks; invalid input prepares no draft or confirmation.",

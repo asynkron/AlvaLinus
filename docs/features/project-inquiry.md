@@ -1,6 +1,6 @@
 # F3: Prepare an initial project inquiry
 
-Reviewed: 2026-12-29 (company contact channels and written-draft recovery; meeting handoff reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2027-01-01 (reply-detail friction and roadmap; company contact channels and written-draft recovery reviewed 2026-12-29; meeting handoff reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
 
 The current outcome is preparing an addressed inquiry with useful project
 details. The website cannot establish that an email was sent, delivered or read.
@@ -174,6 +174,10 @@ meeting time.
 
 ## Roadmap
 
+- Fix: collect an explicit reply email in the home/contact form and carry it into
+  both email handoffs, so a useful inquiry does not depend on visitors remembering
+  reply details in Meddelande. Retain the visitor's review/send step; Boka möte
+  already collects E-post and is not the missing-field boundary.
 - Expand: assess reliable submission, spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.
