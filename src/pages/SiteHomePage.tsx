@@ -1198,6 +1198,7 @@ function Contact({
             {form.nameField.label}
             <input
               name={form.nameField.name}
+              autoComplete="name"
               placeholder={form.nameField.placeholder}
               required
               className={`min-h-11 ${CONTACT_FIELD_BASE_CLASS} placeholder:text-muted-foreground`}

@@ -1071,7 +1071,10 @@ describe("SiteHomePage", () => {
       `mailto:${content.contact.form.recipientEmail}?subject=${encodeURIComponent(content.contact.form.subject)}`,
     );
     expect(form).toHaveAttribute("enctype", "text/plain");
-    expect(formScope.getByLabelText("Namn")).toHaveAttribute("name", "name");
+    const name = formScope.getByRole("textbox", { name: "Namn" });
+    expect(name).toHaveAttribute("name", "name");
+    expect(name).toHaveAttribute("autocomplete", "name");
+    expect(name).toBeRequired();
     expect(formScope.getByLabelText("Kundtyp")).toHaveAttribute("name", "customerType");
     expect(formScope.getByLabelText("Tjänst")).toHaveAttribute("name", "service");
     expect(formScope.getByLabelText("Meddelande")).toHaveAttribute("name", "message");
