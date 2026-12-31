@@ -1,5 +1,18 @@
 # Feature catalog
 
+2027-01-01 VAT-evidence and roadmap reconciliation: the twelve typed routes,
+five services and renderer subsections still fit the six published features.
+F4 remains their supporting surface; backend ports and background relations
+remain empty. F5-US1 and its structured evidence now include the existing
+visible Ej angivet clarification and accessible descriptions for both rate and
+VAT selector, matching F5's feature prose. F3's roadmap addresses missing reply
+details in the home/contact form; F5's addresses manual webmail transfer while
+preserving optional, self-reported VAT status. All six roadmap endings were
+reviewed; the other four retain concrete fixes and expansion directions.
+Only the F3/F5 reviewed boundaries are re-dated. These are source-reviewed
+documentation changes, not executed tests, delivery receipts or implemented
+roadmap items; native quality and candidate manifest validation remain required.
+
 2026-12-30 validation-evidence reconciliation: the six feature documents and
 inventory still match the twelve typed routes, five services and route renderer.
 F4 remains a surface supporting F1, F2, F3, F5 and F6; all capabilities remain
