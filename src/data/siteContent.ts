@@ -545,6 +545,8 @@ export const siteContent = {
     reopenPrompt: "Öppnas inte ditt e-postprogram?",
     reopenLinkLabel: "Öppna utkastet igen",
     draft: {
+      prepareLabel: "Förbered utkast att kopiera",
+      preparedMessage: "Utkastet är klart att kopiera nedan. Granska och skicka mejlet själv.",
       label: "Utkast att kopiera",
       help: "Markera och kopiera texten nedan till din webbmejl eller ett annat e-postprogram. Granska och skicka mejlet själv. Om du ändrar uppgifterna behöver du förbereda utkastet igen.",
       textTemplate: "Till: {recipient}\nÄmne: {subject}\n\n{body}",

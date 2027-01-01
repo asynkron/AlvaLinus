@@ -149,7 +149,7 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
   const [values, setValues] = useState<InquiryValues>(inquiryDefaults);
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [rateBasis, setRateBasis] = useState("");
-  const [draft, setDraft] = useState<ReturnType<typeof composeInquiryDraft> | null>(null);
+  const [draft, setDraft] = useState<(ReturnType<typeof composeInquiryDraft> & { emailRequested: boolean }) | null>(null);
   const recipient = siteContent.contact.form.recipientEmail;
 
   function updateValue(key: InquiryFieldKey, event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -167,8 +167,7 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
     });
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function prepareDraft(emailRequested: boolean) {
     const nextErrors = validateInquiry(values);
     setErrors(nextErrors);
     setDraft(null);
@@ -181,8 +180,13 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
     }
 
     const prepared = composeInquiryDraft(values, rateBasis);
-    setDraft(prepared);
-    openDraft(prepared.href);
+    setDraft({ ...prepared, emailRequested });
+    if (emailRequested) openDraft(prepared.href);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    prepareDraft(true);
   }
 
   function renderField(field: InquiryFieldSpec) {
@@ -318,19 +322,30 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
             </div>
             {renderField(inquiryFields.duration)}
             {renderField(inquiryFields.description)}
-            <Button type="submit" className="inquiry-send">
-              {inquiry.submitLabel}
-              <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-            </Button>
-            <p className="inquiry-help">{inquiry.mailHelpTemplate.replace("{recipient}", recipient)}</p>
+            <div className="inquiry-actions">
+              <div>
+                <Button type="submit" className="inquiry-send">
+                  {inquiry.submitLabel}
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </Button>
+                <p className="inquiry-help">{inquiry.mailHelpTemplate.replace("{recipient}", recipient)}</p>
+              </div>
+              <Button type="button" variant="outline" className="inquiry-send" onClick={() => prepareDraft(false)}>
+                {inquiry.draft.prepareLabel}
+              </Button>
+            </div>
             {draft ? (
               <>
                 <div role="status" className="inquiry-confirmation">
-                  <p>{inquiry.confirmationTemplate.replace("{recipient}", recipient)}</p>
-                  <p>
-                    {inquiry.reopenPrompt}{" "}
-                    <a href={draft.href}>{inquiry.reopenLinkLabel}</a>.
-                  </p>
+                  <p>{draft.emailRequested
+                    ? inquiry.confirmationTemplate.replace("{recipient}", recipient)
+                    : inquiry.draft.preparedMessage}</p>
+                  {draft.emailRequested ? (
+                    <p>
+                      {inquiry.reopenPrompt}{" "}
+                      <a href={draft.href}>{inquiry.reopenLinkLabel}</a>.
+                    </p>
+                  ) : null}
                 </div>
                 <div className="inquiry-field">
                   <label htmlFor="inquiry-draft">{inquiry.draft.label}</label>

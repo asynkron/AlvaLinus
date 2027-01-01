@@ -249,6 +249,8 @@ export type SiteInquiry = {
   readonly reopenPrompt: string;
   readonly reopenLinkLabel: string;
   readonly draft: {
+    readonly prepareLabel: string;
+    readonly preparedMessage: string;
     readonly label: string;
     readonly help: string;
     readonly textTemplate: string;

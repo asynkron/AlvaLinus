@@ -97,6 +97,10 @@ function submit() {
   fireEvent.click(screen.getByRole("button", { name: text.submitLabel }));
 }
 
+function prepare() {
+  fireEvent.click(screen.getByRole("button", { name: text.draft.prepareLabel }));
+}
+
 function renderPage() {
   render(<InquiryPage openDraft={openMailDraftSpy} />);
 }
@@ -136,9 +140,9 @@ describe("InquiryPage", () => {
     expect(screen.getByText(text.mailHelpTemplate.replace("{recipient}", recipient))).toBeInTheDocument();
   });
 
-  it("explains every missing required field in Swedish and focuses the first invalid field", () => {
+  it("explains every missing required field in Swedish and focuses the first invalid field during manual preparation", () => {
     renderPage();
-    submit();
+    prepare();
 
     expect(openMailDraftSpy).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent(text.errorSummary);
@@ -245,6 +249,45 @@ describe("InquiryPage", () => {
     const reopen = screen.getByRole("link", { name: text.reopenLinkLabel });
     expect(reopen).toHaveAttribute("href", href);
     expectSelectableDraft(validValues);
+  });
+
+  it("prepares complete addressed text with momsstatus without opening email or writing to the clipboard", async () => {
+    const user = userEvent.setup();
+    const writeClipboard = vi.spyOn(navigator.clipboard, "writeText");
+    renderPage();
+    fillValidForm();
+    fillField(rateBasisLabel(), statedRateBasis());
+
+    await user.click(screen.getByRole("button", { name: text.draft.prepareLabel }));
+
+    expectSelectableDraft({ ...validValues, rate: `650 (${statedRateBasis()})` });
+    expect(screen.getByRole("status")).toHaveTextContent(text.draft.preparedMessage);
+    expect(screen.queryByRole("link", { name: text.reopenLinkLabel })).not.toBeInTheDocument();
+    expect(openMailDraftSpy).not.toHaveBeenCalled();
+    expect(writeClipboard).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it.each(["phone", "momsstatus"])("requires fresh manual preparation after editing and restoring %s", (control) => {
+    renderPage();
+    fillValidForm();
+    prepare();
+    expectSelectableDraft(validValues);
+
+    const label = control === "phone" ? fieldLabel("phone") : rateBasisLabel();
+    fillField(label, control === "phone" ? "070-987 65 43" : statedRateBasis());
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Utkast att kopiera" })).not.toBeInTheDocument();
+
+    fillField(label, control === "phone" ? validValues.phone : "");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Utkast att kopiera" })).not.toBeInTheDocument();
+    expect(openMailDraftSpy).not.toHaveBeenCalled();
+
+    prepare();
+    expectSelectableDraft(validValues);
+    expect(screen.getByRole("status")).toHaveTextContent(text.draft.preparedMessage);
+    expect(openMailDraftSpy).not.toHaveBeenCalled();
   });
 
   it.each<{ key: InquiryFieldKey; value: string }>([
