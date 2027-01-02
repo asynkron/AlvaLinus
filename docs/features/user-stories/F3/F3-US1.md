@@ -2,7 +2,7 @@
 
 Feature: [F3 — Prepare an initial project inquiry](../../project-inquiry.md)  
 Status: current  
-Reviewed: 2026-12-29 (contact evidence mapping; other mappings retain their prior review)
+Reviewed: 2027-01-02 (meeting date/time limitation and recovery; contact evidence mapping reviewed 2026-12-29; other mappings retain their prior review)
 
 As a property owner or project representative, I want to enter initial project details in the inquiry form so I can prepare a useful first discussion.
 
@@ -23,6 +23,7 @@ As a property owner or project representative, I want to enter initial project d
 
 - Boka möte in desktop/mobile navigation opens a native dialog on all existing routes. Required name, email, preferred date/time and message plus optional phone prepare a complete email draft. Förbered mötesförfrågan att kopiera exposes the addressed selectable draft without opening email or accessing the clipboard; Öppna e-postutkast explicitly opens email software. The visitor sends it themselves, and the company confirms the time. Every edit clears draft feedback; opening errors preserve input, duplicate submissions are blocked and retry/manual copying remain explicit. Closing and reopening retains input and prepared text in page memory. Escape and close controls restore focus to the desktop action or mobile menu toggle. See the [meeting variant](../../project-inquiry.md#meeting-request-variant-fk339) for the delivery boundary.
 
+- Meeting preparation checks required values and native control validity, but has no earliest date/time constraint or comparison with the current time. Neither preparation path rejects a preference for being past; this is source analysis, not an executed browser reproduction. Earliest acceptable times and lead time remain undefined in the inspected source.
 - Customer types are Privatperson, Företag, and BRF eller fastighetsägare.
 - Services include the five offered areas and Annat.
 - Pool excavation is part of Grävjobb, not a separate Pool option.
@@ -38,6 +39,11 @@ The visitor can prepare a complete addressed selectable draft or request a plain
 ## Failure and recovery
 
 The mail handler may fail to open; the page cannot confirm acceptance or sending.
+
+If the preferred meeting time has elapsed, edit the date/time and explicitly
+prepare a fresh draft before sending externally. Correct any already opened
+external draft as well; editing the dialog cannot retract it. Company
+confirmation is still required.
 
 Use Förbered utkast att kopiera to prepare valid current input without opening email, then manually copy the recipient, subject and labeled details into webmail. The direct address link remains available but needs an email handler. No draft persists across reloads.
 
@@ -57,6 +63,8 @@ Use Förbered utkast att kopiera to prepare valid current input without opening 
 - vitest, [src/pages/SiteHomePage.test.tsx](../../../../src/pages/SiteHomePage.test.tsx), declaration `keeps every contact form control at the 16px base text size on home and /kontakt/` (technical): Class-level check pins text-base on the Namn, Kundtyp, Tjänst and Meddelande controls on home and /kontakt/ and rejects responsive sm/md/lg/xl/2xl text-size classes that would shrink them below the iOS Safari 16px focus-zoom floor. It inspects rendered classNames only and does not execute the iOS zoom behavior.
 
 Backend entry-point references: none (frontend-only). Test mappings were reviewed as source declarations; this document is not an execution receipt.
+The existing meeting declarations cover required-field validity and draft
+handling, not chronological rejection of past preferences.
 
 Manual recovery has direct in-memory coverage in SiteHomePage.test.tsx:
 `prepares a complete selectable project inquiry without email on %s` covers both

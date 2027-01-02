@@ -1,5 +1,20 @@
 # Feature catalog
 
+2027-01-02 meeting-time reconciliation: the twelve typed routes, five services
+and renderer subsections still fit F1–F6. F4 remains a surface supporting F1,
+F2, F3, F5 and F6; all capabilities remain `ui`, with empty backend ports and
+background relations. The six documents retain concrete friction and bounded
+fix/expansion roadmaps. F3 and F3-US1 now distinguish required/native validity
+from missing chronological validation: neither meeting preparation path rejects
+a preferred time for being past. Recovery requires correcting elapsed preferences
+and preparing again before external sending; company confirmation remains
+external. F3's roadmap calls for defining valid request times and helpful
+correction without inventing a scheduling policy. Only this reviewed F3 boundary
+is re-dated. Existing meeting tests map validation and draft handling, not
+chronological rejection. These are source-reviewed claims, not browser execution
+or delivery evidence; native quality and independent candidate validation remain
+required.
+
 2027-01-01 VAT-evidence and roadmap reconciliation: the twelve typed routes,
 five services and renderer subsections still fit the six published features.
 F4 remains their supporting surface; backend ports and background relations
