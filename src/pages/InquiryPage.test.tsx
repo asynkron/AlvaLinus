@@ -268,6 +268,59 @@ describe("InquiryPage", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("retains the complete draft and inputs on opening errors and allows a guarded keyboard retry", async () => {
+    const user = userEvent.setup();
+    openMailDraftSpy.mockImplementationOnce(() => { throw new Error("Unavailable launcher"); });
+    openMailDraftSpy.mockImplementationOnce(() => { throw new Error("Still unavailable"); });
+    renderPage();
+    fillValidForm();
+    fillField(rateBasisLabel(), statedRateBasis());
+    submit();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(text.openFailureMessage);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByText(text.confirmationTemplate.replace("{recipient}", recipient))).not.toBeInTheDocument();
+    const expected = { ...validValues, rate: `650 (${statedRateBasis()})` };
+    expectSelectableDraft(expected);
+    for (const key of inquiryFieldOrder) {
+      expect(screen.getByLabelText(fieldLabel(key))).toHaveValue(key === "rate" ? Number(validValues[key]) : validValues[key]);
+    }
+    expect(screen.getByLabelText(rateBasisLabel())).toHaveValue(statedRateBasis());
+    const retry = screen.getByRole("link", { name: text.reopenLinkLabel });
+    const href = retry.getAttribute("href") ?? "";
+    expect(href).toContain(`mailto:${recipient}?`);
+    expect(decodeURIComponent(href)).toContain(draftBody(expected));
+
+    await user.click(retry);
+    expect(screen.getByRole("alert")).toHaveTextContent(text.openFailureMessage);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expectSelectableDraft(expected);
+
+    await user.keyboard("{Enter}");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(text.confirmationTemplate.replace("{recipient}", recipient));
+    expectSelectableDraft(expected);
+    expect(openMailDraftSpy.mock.calls.map(([url]) => url)).toEqual([href, href, href]);
+  });
+
+  it("replaces an opening error with manual preparation without launching again or writing the clipboard", () => {
+    userEvent.setup();
+    const writeClipboard = vi.spyOn(navigator.clipboard, "writeText");
+    openMailDraftSpy.mockImplementationOnce(() => { throw new Error("Unavailable launcher"); });
+    renderPage();
+    fillValidForm();
+    submit();
+    expect(screen.getByRole("alert")).toHaveTextContent(text.openFailureMessage);
+
+    prepare();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(text.draft.preparedMessage);
+    expect(screen.queryByRole("link", { name: text.reopenLinkLabel })).not.toBeInTheDocument();
+    expectSelectableDraft(validValues);
+    expect(openMailDraftSpy).toHaveBeenCalledTimes(1);
+    expect(writeClipboard).not.toHaveBeenCalled();
+  });
+
   it.each(["phone", "momsstatus"])("requires fresh manual preparation after editing and restoring %s", (control) => {
     renderPage();
     fillValidForm();
@@ -300,15 +353,17 @@ describe("InquiryPage", () => {
     { key: "rate", value: "725" },
     { key: "duration", value: "6 veckor från vecka 20" },
     { key: "description", value: "Lastning vid ett vägbygge i Västerås." },
-  ])("discards the prepared draft after editing $key and resubmits current details", ({ key, value }) => {
+  ])("discards the failed draft after editing $key and resubmits current details", ({ key, value }) => {
+    openMailDraftSpy.mockImplementationOnce(() => { throw new Error("Unavailable launcher"); });
     renderPage();
     fillValidForm();
     submit();
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(text.openFailureMessage);
     expect(screen.getByRole("link", { name: text.reopenLinkLabel })).toBeInTheDocument();
 
     fillField(fieldLabel(key), value);
 
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: text.reopenLinkLabel })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Utkast att kopiera" })).not.toBeInTheDocument();
@@ -328,16 +383,18 @@ describe("InquiryPage", () => {
     expect(screen.getByRole("link", { name: text.reopenLinkLabel })).toHaveAttribute("href", href);
   });
 
-  it.each(["", statedRateBasis()])("discards the prepared draft when momsstatus changes to '%s'", (basis) => {
+  it.each(["", statedRateBasis()])("discards the failed draft when momsstatus changes to '%s'", (basis) => {
+    openMailDraftSpy.mockImplementationOnce(() => { throw new Error("Unavailable launcher"); });
     renderPage();
     fillValidForm();
     fillField(rateBasisLabel(), basis === "" ? statedRateBasis() : "");
     submit();
-    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(text.openFailureMessage);
     expect(screen.getByRole("link", { name: text.reopenLinkLabel })).toBeInTheDocument();
 
     fillField(rateBasisLabel(), basis);
 
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: text.reopenLinkLabel })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Utkast att kopiera" })).not.toBeInTheDocument();

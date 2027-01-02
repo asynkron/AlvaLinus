@@ -21,6 +21,11 @@ derive it and the mailto handoff from one composition (fk304).
 Keep form values intact and open a new draft only on explicit valid submission.
 Cover each control through rendered form interactions and inspect the actual
 mail output against independently expected details (fk298).
+Contain synchronous email-opening errors in the same prepared state. Show an
+accessible error with the complete selectable draft and unchanged inputs;
+route explicit retries through the same guarded launcher. Manual preparation
+clears the error without launching email or writing the clipboard. A successful
+launch request confirms neither sending nor delivery (fk403).
 
 For the shared project Contact form, keep manual preparation separate from the
 native email submit path. Gate it on current native validity, expose complete

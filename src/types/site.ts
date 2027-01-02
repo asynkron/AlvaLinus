@@ -246,6 +246,7 @@ export type SiteInquiry = {
   readonly submitLabel: string;
   readonly mailHelpTemplate: string;
   readonly confirmationTemplate: string;
+  readonly openFailureMessage: string;
   readonly reopenPrompt: string;
   readonly reopenLinkLabel: string;
   readonly draft: {
