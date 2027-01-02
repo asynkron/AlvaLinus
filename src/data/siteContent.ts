@@ -542,6 +542,8 @@ export const siteContent = {
       "Öppnar ett utkast i ditt e-postprogram till {recipient}. Inget skickas automatiskt – ni skickar mejlet själva.",
     confirmationTemplate:
       "Webbplatsen har bett ditt e-postprogram öppna ett utkast till {recipient} med uppgifterna ifyllda. Granska utkastet och skicka mejlet själv – webbplatsen kan inte skicka eller bekräfta att mejlet har levererats.",
+    openFailureMessage:
+      "Det gick inte att öppna e-postutkastet. Försök igen eller kopiera texten nedan till ditt e-postprogram. Granska och skicka mejlet själv – inget har skickats av webbplatsen.",
     reopenPrompt: "Öppnas inte ditt e-postprogram?",
     reopenLinkLabel: "Öppna utkastet igen",
     draft: {

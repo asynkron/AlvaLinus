@@ -149,7 +149,9 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
   const [values, setValues] = useState<InquiryValues>(inquiryDefaults);
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [rateBasis, setRateBasis] = useState("");
-  const [draft, setDraft] = useState<(ReturnType<typeof composeInquiryDraft> & { emailRequested: boolean }) | null>(null);
+  const [draft, setDraft] = useState<(ReturnType<typeof composeInquiryDraft> & {
+    emailStatus: "prepared" | "requested" | "failed";
+  }) | null>(null);
   const recipient = siteContent.contact.form.recipientEmail;
 
   function updateValue(key: InquiryFieldKey, event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -167,6 +169,15 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
     });
   }
 
+  function launchDraft(prepared: ReturnType<typeof composeInquiryDraft>) {
+    try {
+      openDraft(prepared.href);
+      setDraft({ ...prepared, emailStatus: "requested" });
+    } catch {
+      setDraft({ ...prepared, emailStatus: "failed" });
+    }
+  }
+
   function prepareDraft(emailRequested: boolean) {
     const nextErrors = validateInquiry(values);
     setErrors(nextErrors);
@@ -180,8 +191,11 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
     }
 
     const prepared = composeInquiryDraft(values, rateBasis);
-    setDraft({ ...prepared, emailRequested });
-    if (emailRequested) openDraft(prepared.href);
+    if (emailRequested) {
+      launchDraft(prepared);
+    } else {
+      setDraft({ ...prepared, emailStatus: "prepared" });
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -336,14 +350,22 @@ export function InquiryPage({ openDraft = openDefaultMailDraft }: InquiryPagePro
             </div>
             {draft ? (
               <>
-                <div role="status" className="inquiry-confirmation">
-                  <p>{draft.emailRequested
-                    ? inquiry.confirmationTemplate.replace("{recipient}", recipient)
-                    : inquiry.draft.preparedMessage}</p>
-                  {draft.emailRequested ? (
+                <div
+                  role={draft.emailStatus === "failed" ? "alert" : "status"}
+                  className={draft.emailStatus === "failed" ? "inquiry-alert" : "inquiry-confirmation"}
+                >
+                  <p>{draft.emailStatus === "failed"
+                    ? inquiry.openFailureMessage
+                    : draft.emailStatus === "requested"
+                      ? inquiry.confirmationTemplate.replace("{recipient}", recipient)
+                      : inquiry.draft.preparedMessage}</p>
+                  {draft.emailStatus !== "prepared" ? (
                     <p>
                       {inquiry.reopenPrompt}{" "}
-                      <a href={draft.href}>{inquiry.reopenLinkLabel}</a>.
+                      <a href={draft.href} onClick={(event) => {
+                        event.preventDefault();
+                        launchDraft(draft);
+                      }}>{inquiry.reopenLinkLabel}</a>.
                     </p>
                   ) : null}
                 </div>
