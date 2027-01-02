@@ -1,6 +1,6 @@
 # F3: Prepare an initial project inquiry
 
-Reviewed: 2027-01-01 (reply-detail friction and roadmap; company contact channels and written-draft recovery reviewed 2026-12-29; meeting handoff reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
+Reviewed: 2027-01-02 (meeting date/time limitation and roadmap; reply-detail friction reviewed 2027-01-01; company contact channels and written-draft recovery reviewed 2026-12-29; meeting handoff reviewed 2026-12-28). Runtime: `ui`. Product role: `customer_outcome`.
 
 The current outcome is preparing an addressed inquiry with useful project
 details. The website cannot establish that an email was sent, delivered or read.
@@ -71,8 +71,15 @@ the complete read-only addressed text. Repeated preparation never launches email
 Opening errors preserve input. Every edit, including optional phone, discards
 prepared feedback and recovery text. Existing external drafts cannot be retracted.
 
-The desired date/time are preferences for company confirmation. The requested
-thank-you wording is explicitly conditional on the visitor sending the email;
+The desired date/time are preferences for company confirmation. Validation checks
+required values and native control validity, but the date/time inputs have no
+earliest-value constraints and preparation makes no comparison with the current
+time. A preferred time is not rejected for being past, on either preparation
+path. This is source analysis, not an executed browser reproduction. If a
+preference has elapsed, edit the date/time and explicitly prepare a fresh draft
+before sending externally; an already opened external draft must also be
+corrected by the visitor. The company still needs to confirm the requested time.
+The requested thank-you wording is explicitly conditional on the visitor sending the email;
 it is never a sent/received receipt. Missing mail handlers and subsequent
 delivery failures cannot be detected. Genuine automatic sending and receipt
 remain unavailable without a separate delivery-service decision, as recorded
@@ -84,8 +91,8 @@ failure, retry, copy-only preparation, repeated submission, every field edit
 including edit-and-restore, close/reopen retention and both menu entry
 points with focus restoration/native cancel events. Its dialog API fixture
 models open/close only: it does not prove browser top-layer focus containment,
-responsive layout, mail-client execution or delivery. Native quality owns
-execution; these are source-reviewed mappings.
+responsive layout, chronological rejection, mail-client execution or delivery.
+Native quality owns execution; these are source-reviewed mappings.
 
 ### Existing project contact outcome
 
@@ -170,7 +177,10 @@ separate reply address; its guidance asks visitors to include reply details,
 but contactability still depends on the external email and what they include.
 The meeting dialog separately requires E-post and offers
 optional Telefon, but neither a prepared draft nor an opened email confirms a
-meeting time.
+meeting time. It does not reject past preferred dates/times, so an elapsed
+preference can reach a draft and require correction before external sending or
+company confirmation. Earliest acceptable times and required lead time are not
+defined in the inspected source.
 
 ## Roadmap
 
@@ -178,6 +188,9 @@ meeting time.
   both email handoffs, so a useful inquiry does not depend on visitors remembering
   reply details in Meddelande. Retain the visitor's review/send step; Boka möte
   already collects E-post and is not the missing-field boundary.
+- Fix: define the company's valid meeting-request times and lead-time policy,
+  then add chronological validation with helpful correction guidance on both
+  preparation paths. Keep requested times subject to company confirmation.
 - Expand: assess reliable submission, spam handling and
   confirmation only in a separately approved runtime/service decision, as
   required by ADR 0006. Stored inquiries or CRM integration are not implemented here.

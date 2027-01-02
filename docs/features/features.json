@@ -69,7 +69,7 @@
     },
     {
       "name": "Prepare an initial project inquiry",
-      "description": "Visitors collect initial project details, retain service-context selection, and prepare a complete selectable addressed draft for manual webmail copying or initiate the native email handoff. Home, /kontakt/ and shared footers expose linus.svardd@outlook.com and 070-214 67 83 through email and telephone links; telephone contact does not send a prepared draft or confirm a connected call. Shared Boka möte navigation opens a meeting-request dialog with preferred date/time, explicit email-draft handoff and selectable manual recovery; sending and time confirmation remain external.",
+      "description": "Visitors collect initial project details, retain service-context selection, and prepare a complete selectable addressed draft for manual webmail copying or initiate the native email handoff. Home, /kontakt/ and shared footers expose linus.svardd@outlook.com and 070-214 67 83 through email and telephone links; telephone contact does not send a prepared draft or confirm a connected call. Shared Boka möte navigation opens a meeting-request dialog with preferred date/time, explicit email-draft handoff and selectable manual recovery; neither preparation path rejects past preferred times, so elapsed preferences need correction and fresh preparation before external sending. Sending and time confirmation remain external.",
       "document": "docs/features/project-inquiry.md",
       "route_scope": "/, /tjanster/, /stensattning/, /markarbete/, /gravjobb/, /dranering/, /tradgardsplanering/, /om-oss/, /kontakt/, /inhyrning/, /offertberakning/, /draneringsberakning/",
       "routes": [
@@ -108,7 +108,7 @@
           "description": "Native modal meeting request, field validation, duplicate handoff protection and selectable addressed recovery."
         }
       ],
-      "reviewed_against_source": "2027-01-01",
+      "reviewed_against_source": "2027-01-02",
       "slice_refs": [],
       "entry_point_refs": []
     },
